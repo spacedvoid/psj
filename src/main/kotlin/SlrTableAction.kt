@@ -8,39 +8,68 @@
 
 package io.github.spacedvoid.psj
 
+/**
+ * The result after consuming a token from the source.
+ */
+enum class TokenAcceptResult {
+	CONTINUE, ACCEPT, REJECT
+}
+
+/**
+ * A strategy object that can be returned from [SlrState.action].
+ */
 fun interface Action {
 	operator fun invoke(
 		states: ArrayDeque<SlrState>,
 		tokenProvider: TokenProvider,
 		elements: MutableList<Element>
-	): Boolean
+	): TokenAcceptResult
 
-	class Terminate(private val abruptly: Boolean = false, private val errorMessage: ((Int) -> String)? = null): Action {
-		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): Boolean {
-			if(this.abruptly) {
-				println("Invalid syntax:")
-				println()
-			}
+	/**
+	 * Terminates the parsing by accepting it.
+	 */
+	object Terminate: Action {
+		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult =
+			TokenAcceptResult.ACCEPT
+	}
+
+	/**
+	 * Terminates the parsing by rejecting it.
+	 */
+	object Error: Action {
+		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult {
+			println("Unexpected token ${elements.last()} at line ${tokenProvider.lineNumber}")
+			return TokenAcceptResult.REJECT
 		}
 	}
 
+	/**
+	 * A shift action to the [nextState].
+	 */
 	class Shift(private val nextState: SlrState): Action {
 		override fun invoke(
 			states: ArrayDeque<SlrState>,
 			tokenProvider: TokenProvider,
 			elements: MutableList<Element>
-		): Boolean {
+		): TokenAcceptResult {
 			states += this.nextState
-			return true
+			return TokenAcceptResult.CONTINUE
 		}
 	}
 
+	/**
+	 * A reduction.
+	 *
+	 * The implementation simply removes [count] elements from the left substring
+	 * and cumulates them into the corresponding [NonTerminal].
+	 * The exact production to use is implemented with `ReduceN` objects.
+	 */
 	sealed class Reduce(private val count: Int, private val reduction: (List<Element>) -> NonTerminal): Action {
 		override fun invoke(
 			states: ArrayDeque<SlrState>,
 			tokenProvider: TokenProvider,
 			elements: MutableList<Element>
-		): Boolean {
+		): TokenAcceptResult {
 			if(states.size < this.count) throw AssertionError(
 				"Cannot remove ${this.count} states from ${states.size} states:\nStates: $states\nElements: $elements"
 			)
@@ -51,8 +80,20 @@ fun interface Action {
 			val nonTerminal = this.reduction(elementsToRemove)
 			elementsToRemove.clear()
 			states.subList(states.size - this.count, states.size).clear()
-			states += states.last().goto(nonTerminal)
-			return true
+			val nextState = states.last().goto(nonTerminal)
+			if(nextState == null) {
+				fun Element.findFirstTerminal(): Token? = when(this) {
+					is Token -> this
+					is NonTerminal -> this.children.firstNotNullOfOrNull { it.findFirstTerminal() }
+				}
+
+				val lastToken = elements.asReversed().firstNotNullOfOrNull { it.findFirstTerminal() }
+				if(lastToken != null) println("Unexpected token $lastToken at line ${tokenProvider.lineNumber}")
+				else println("Unknown goto for non-terminal $nonTerminal on state ${states.last()}")
+				return TokenAcceptResult.REJECT
+			}
+			states += nextState
+			return TokenAcceptResult.CONTINUE
 		}
 
 		/**

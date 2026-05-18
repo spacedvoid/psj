@@ -53,6 +53,8 @@ fun interface Action {
 			elements: MutableList<Element>
 		): TokenAcceptResult {
 			states += this.nextState
+			elements += tokenProvider.next
+			tokenProvider.shift()
 			return TokenAcceptResult.CONTINUE
 		}
 	}

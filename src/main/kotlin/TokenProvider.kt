@@ -14,6 +14,11 @@ import java.io.LineNumberReader
 import java.nio.charset.StandardCharsets
 import java.util.Scanner
 
+/**
+ * Translates token from the given [source] file, additionally with a [lineNumber].
+ *
+ * Acts as the separator from LR parsing, providing the [shift] operation.
+ */
 class TokenProvider(source: InputStream) {
 	private val lineNumberReader = LineNumberReader(InputStreamReader(source, StandardCharsets.UTF_8))
 	private val scanner = Scanner(this.lineNumberReader)

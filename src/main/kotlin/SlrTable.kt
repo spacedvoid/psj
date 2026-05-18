@@ -55,38 +55,32 @@ fun interface Action {
 			return true
 		}
 
-		/** `CODE     -> VDECL CODE` */
+		/**
+		 * `CODE     -> VDECL CODE`,
+		 * `CODE     -> FDECL CODE`,
+		 * `CODE     -> CDECL CODE`
+		 */
 		object Reduce1_2_3: Reduce(2, NonTerminal::Code)
-
-		/** `CODE     -> FDECL CODE` */
-		typealias Reduce2 = Reduce1_2_3
-
-		/** `CODE     -> CDECL CODE` */
-		typealias Reduce3 = Reduce1_2_3
 
 		/** `CODE     -> ''` */
 		object Reduce4: Reduce(0, { NonTerminal.Code(listOf()) })
 
-		/** `VDECL    -> vtype id semi` */
-		object Reduce5: Reduce(3, NonTerminal::Vdecl)
-
-		/** `VDECL    -> vtype ASSIGN semi` */
-		typealias Reduce6 = Reduce5
+		/**
+		 * VDECL    -> vtype id semi`,
+		 * `VDECL    -> vtype ASSIGN semi`
+		 */
+		object Reduce5_6: Reduce(3, NonTerminal::Vdecl)
 
 		/** `ASSIGN   -> id assign RHS` */
 		object Reduce7: Reduce(3, NonTerminal::Assign)
 
-		/** `RHS      -> EXPR` */
+		/**
+		 * `RHS      -> EXPR`,
+		 * `RHS      -> literal`,
+		 * `RHS      -> character`,
+		 * `RHS      -> boolstr`
+		 */
 		object Reduce8_9_10_11: Reduce(1, NonTerminal::RHS)
-
-		/** `RHS      -> literal` */
-		typealias Reduce9 = Reduce8_9_10_11
-
-		/** `RHS      -> character` */
-		typealias Reduce10 = Reduce8_9_10_11
-
-		/** `RHS      -> boolstr` */
-		typealias Reduce11 = Reduce8_9_10_11
 
 		/** `EXPR     -> MDEXPR addsub EXPR` */
 		object Reduce12: Reduce(3, NonTerminal::Expr)
@@ -103,11 +97,11 @@ fun interface Action {
 		/** `BEXPR    -> lparen EXPR rparen` */
 		object Reduce16: Reduce(3, NonTerminal::BExpr)
 
-		/** `BEXPR    -> id` */
+		/**
+		 * `BEXPR    -> id`,
+		 * `BEXPR    -> num`
+		 */
 		object Reduce17_18: Reduce(1, NonTerminal::BExpr)
-
-		/** `BEXPR    -> num` */
-		typealias Reduce18 = Reduce17_18
 
 		/** `FDECL    -> vtype id lparen ARG rparen lbrace BLOCK RETURN rbrace` */
 		object Reduce19: Reduce(9, NonTerminal::FDecl)
@@ -162,11 +156,11 @@ fun interface Action {
 		/** `CDECL    -> class id lbrace ODECL rbrace` */
 		object Reduce36: Reduce(5, NonTerminal::Cdecl)
 
-		/** `ODECL    -> VDECL ODECL` */
+		/**
+		 * `ODECL    -> VDECL ODECL`,
+		 * `ODECL    -> FDECL ODECL`
+		 */
 		object Reduce37_38: Reduce(2, NonTerminal::Odecl)
-
-		/** `ODECL    -> FDECL ODECL` */
-		typealias Reduce38 = Reduce37_38
 
 		/** `ODECL    -> ''` */
 		object Reduce39: Reduce(0, { NonTerminal.Odecl(listOf()) })

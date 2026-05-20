@@ -11,17 +11,29 @@ package io.github.spacedvoid.psj
 import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isRegularFile
+import java.io.Reader
 import java.nio.charset.StandardCharsets
-import java.nio.file.Path
-import java.util.Scanner
+import java.nio.file.Files
 
 fun main(args: Array<String>) {
 	require(args.size == 1) { "Requires an input file" }
 	val file = Path(args[0])
 	require(file.exists() && file.isRegularFile()) { "File ${args[0]} cannot be found or is not a file" }
-	parse(file)
+	Files.newBufferedReader(file, StandardCharsets.UTF_8).use { parse(it) }
 }
 
-private fun parse(source: Path) = Scanner(source, StandardCharsets.UTF_8).use {
-
+fun parse(source: Reader) {
+	val tokenProvider = TokenProvider(source)
+	val elements = mutableListOf<Element>()
+	val stateStack = ArrayDeque<SlrState>()
+	stateStack += SlrState.State0
+	while(true) {
+		if(stateStack.isEmpty()) throw IllegalStateException("Cannot proceed with empty state\nElements: $elements")
+		when(stateStack.last().action(tokenProvider.next).invoke(stateStack, tokenProvider, elements)) {
+			TokenAcceptResult.CONTINUE -> continue
+			TokenAcceptResult.REJECT -> return
+			TokenAcceptResult.ACCEPT -> break
+		}
+	}
+	println(elements)
 }

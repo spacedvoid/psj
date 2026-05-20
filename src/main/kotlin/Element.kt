@@ -13,22 +13,26 @@ import java.util.Locale
 /**
  * Represents a single element, either a terminal or a non-terminal.
  */
-sealed interface Element
+sealed interface Element {
+	val pos: Int
+}
 
 /**
  * Represents a single token(terminal): `id`, `num`, `literal`, and so on.
  */
-enum class Token: Element {
-	NUM, CHARACTER, BOOLSTR, LITERAL,
-	VTYPE, ID, IF, ELSE, WHILE, RETURN,
-	CLASS, ADDSUB, MULTDIV, ASSIGN, COMP,
-	SEMI, COMMA, LPAREN, RPAREN, LBRACE, RBRACE,
-	END;
+class Token(val type: Type, override val pos: Int): Element {
+	enum class Type {
+		NUM, CHARACTER, BOOLSTR, LITERAL,
+		VTYPE, ID, IF, ELSE, WHILE, RETURN,
+		CLASS, ADDSUB, MULTDIV, ASSIGN, COMP,
+		SEMI, COMMA, LPAREN, RPAREN, LBRACE, RBRACE,
+		END;
 
-	override fun toString(): String = this.name.lowercase(Locale.ENGLISH)
+		override fun toString(): String = this.name.lowercase(Locale.ENGLISH)
 
-	companion object {
-		val values: Map<String, Token> = Token.entries.associateBy { it.toString() }
+		companion object {
+			val values: Map<String, Type> = entries.associateBy { it.toString() }
+		}
 	}
 }
 
@@ -39,23 +43,25 @@ enum class Token: Element {
  */
 sealed interface NonTerminal: Element {
 	val children: List<Element>
+	override val pos: Int
+		get() = this.children.lastOrNull()?.pos ?: -1
 
-	class Code(override val children: List<Element>): NonTerminal
-	class Vdecl(override val children: List<Element>): NonTerminal
-	class Assign(override val children: List<Element>): NonTerminal
-	class RHS(override val children: List<Element>): NonTerminal
-	class Expr(override val children: List<Element>): NonTerminal
-	class MDExpr(override val children: List<Element>): NonTerminal
-	class BExpr(override val children: List<Element>): NonTerminal
-	class FDecl(override val children: List<Element>): NonTerminal
-	class Arg(override val children: List<Element>): NonTerminal
-	class MoreArgs(override val children: List<Element>): NonTerminal
-	class Block(override val children: List<Element>): NonTerminal
-	class Stmt(override val children: List<Element>): NonTerminal
-	class Cond(override val children: List<Element>): NonTerminal
-	class MoreComp(override val children: List<Element>): NonTerminal
-	class Else(override val children: List<Element>): NonTerminal
-	class Return(override val children: List<Element>): NonTerminal
-	class Cdecl(override val children: List<Element>): NonTerminal
-	class Odecl(override val children: List<Element>): NonTerminal
+	data class Code(override val children: List<Element>): NonTerminal
+	data class Vdecl(override val children: List<Element>): NonTerminal
+	data class Assign(override val children: List<Element>): NonTerminal
+	data class RHS(override val children: List<Element>): NonTerminal
+	data class Expr(override val children: List<Element>): NonTerminal
+	data class MDExpr(override val children: List<Element>): NonTerminal
+	data class BExpr(override val children: List<Element>): NonTerminal
+	data class FDecl(override val children: List<Element>): NonTerminal
+	data class Arg(override val children: List<Element>): NonTerminal
+	data class MoreArgs(override val children: List<Element>): NonTerminal
+	data class Block(override val children: List<Element>): NonTerminal
+	data class Stmt(override val children: List<Element>): NonTerminal
+	data class Cond(override val children: List<Element>): NonTerminal
+	data class MoreComp(override val children: List<Element>): NonTerminal
+	data class Else(override val children: List<Element>): NonTerminal
+	data class Return(override val children: List<Element>): NonTerminal
+	data class Cdecl(override val children: List<Element>): NonTerminal
+	data class Odecl(override val children: List<Element>): NonTerminal
 }

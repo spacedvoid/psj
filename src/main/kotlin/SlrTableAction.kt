@@ -38,7 +38,8 @@ fun interface Action {
 	 */
 	object Error: Action {
 		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult {
-			println("Unexpected token ${elements.last()} at line ${tokenProvider.lineNumber}")
+			println("Unexpected token '${tokenProvider.next.type}':")
+			println(tokenProvider.highlight(tokenProvider.next))
 			return TokenAcceptResult.REJECT
 		}
 	}
@@ -53,8 +54,7 @@ fun interface Action {
 			elements: MutableList<Element>
 		): TokenAcceptResult {
 			states += this.nextState
-			elements += tokenProvider.next
-			tokenProvider.shift()
+			elements += tokenProvider.shift()
 			return TokenAcceptResult.CONTINUE
 		}
 	}
@@ -73,10 +73,10 @@ fun interface Action {
 			elements: MutableList<Element>
 		): TokenAcceptResult {
 			if(states.size < this.count) throw AssertionError(
-				"Cannot remove ${this.count} states from ${states.size} states:\nStates: $states\nElements: $elements"
+				"Cannot remove ${this.count} states from ${states.size} states:\nStates: $states\nElements: $elements\nNext token: ${tokenProvider.next}"
 			)
 			if(elements.size < this.count) throw AssertionError(
-				"Cannot remove ${this.count} elements from ${elements.size} elements:\nStates: $states\nElements: $elements"
+				"Cannot remove ${this.count} elements from ${elements.size} elements:\nStates: $states\nElements: $elements\nNext token: ${tokenProvider.next}"
 			)
 			val elementsToRemove = elements.subList(elements.size - this.count, elements.size)
 			val nonTerminal = this.reduction(elementsToRemove)
@@ -84,14 +84,8 @@ fun interface Action {
 			states.subList(states.size - this.count, states.size).clear()
 			val nextState = states.last().goto(nonTerminal)
 			if(nextState == null) {
-				fun Element.findFirstTerminal(): Token? = when(this) {
-					is Token -> this
-					is NonTerminal -> this.children.firstNotNullOfOrNull { it.findFirstTerminal() }
-				}
-
-				val lastToken = elements.asReversed().firstNotNullOfOrNull { it.findFirstTerminal() }
-				if(lastToken != null) println("Unexpected token $lastToken at line ${tokenProvider.lineNumber}")
-				else println("Unknown goto for non-terminal $nonTerminal on state ${states.last()}")
+				println("Unexpected token '${tokenProvider.next.type}':")
+				println(tokenProvider.highlight(tokenProvider.next))
 				return TokenAcceptResult.REJECT
 			}
 			states += nextState

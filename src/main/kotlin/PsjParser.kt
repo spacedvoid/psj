@@ -35,5 +35,11 @@ fun parse(source: Reader) {
 			TokenAcceptResult.ACCEPT -> break
 		}
 	}
-	println(elements)
+	if(elements.size != 1 || elements[0] !is NonTerminal) {
+		println("Expected 1 non-terminal to be left, found ${elements.size}:")
+		println(elements)
+		return
+	}
+	println("Resulting AST:")
+	println((elements[0] as NonTerminal).toAST())
 }

@@ -66,7 +66,7 @@ object IdentifierTree: ExpressionTree
  */
 data class AddSubTree(val left: ExpressionTree, val right: ExpressionTree): ExpressionTree
 /**
- * Represents an multiplication/division operation.
+ * Represents a multiplication/division operation.
  *
  * Corresponds to the `multdiv` from the CFG.
  */
@@ -84,6 +84,12 @@ data class ConditionTree(val booleans: List<BooleanTree>): BooleanTree
  * Corresponds to the `STMT` from the CFG.
  */
 interface StatementTree: Tree
+/**
+ * Represents a `return` statement.
+ *
+ * Corresponds to the `RETURN` from the CFG.
+ */
+data class ReturnTree(val value: ExpressionTree): StatementTree
 /**
  * Represents a variable declaration.
  *
@@ -121,7 +127,7 @@ data class BlockTree(val statements: List<StatementTree>): Tree
  *
  * Corresponds to the `FDECL` from the CFG.
  */
-data class FunctionTree(val parameters: List<VariableTree>, val body: BlockTree): Tree
+data class FunctionTree(val parameters: List<VariableTree>, val body: BlockTree, val returnTree: ReturnTree): Tree
 /**
  * Represents a class declaration.
  *

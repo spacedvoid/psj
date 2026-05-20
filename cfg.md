@@ -64,14 +64,12 @@ then multiplications and divisions, and lastly additions and subtractions.
 
 Then, `COND` also has an ambiguity:
 repeated tokens of pattern `boolstr comp boolstr comp boolstr comp ...` can be made into a tree in any shape.
-So we randomly set to evaluate comparisons from left to right:
+Because SLR parsers does not need the grammar to be left-factored,
+we randomly set to evaluate comparisons from left to right:
 
 ```diff
-- COND     -> boolstr
 - COND     -> COND comp COND
-+ COND     -> boolstr MORECOMP
-+ MORECOMP -> comp COND
-+ MORECOMP -> ''
++ COND     -> boolstr comp COND
 ```
 
 The final CFG is as below:
@@ -107,9 +105,8 @@ STMT     -> VDECL
 STMT     -> ASSIGN semi
 STMT     -> if lparen COND rparen lbrace BLOCK rbrace ELSE
 STMT     -> while lparen COND rparen lbrace BLOCK rbrace
-COND     -> boolstr MORECOMP
-MORECOMP -> comp COND
-MORECOMP -> ''
+COND     -> boolstr
+COND     -> boolstr comp COND
 ELSE     -> else lbrace BLOCK rbrace
 ELSE     -> ''
 RETURN   -> return RHS semi

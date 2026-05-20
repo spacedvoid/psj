@@ -169,37 +169,35 @@ fun interface Action {
 
 		/** `STMT     -> if lparen COND rparen lbrace BLOCK rbrace ELSE` */
 		object Reduce28: Reduce(8, NonTerminal::Stmt)
+
 		/** `STMT     -> while lparen COND rparen lbrace BLOCK rbrace` */
 		object Reduce29: Reduce(7, NonTerminal::Stmt)
 
-		/** `COND     -> boolstr MORECOMP` */
-		object Reduce30: Reduce(2, NonTerminal::Cond)
+		/** `COND     -> boolstr` */
+		object Reduce30: Reduce(1, NonTerminal::Cond)
 
-		/** `MORECOMP -> comp COND` */
-		object Reduce31: Reduce(2, NonTerminal::MoreComp)
-
-		/** `MORECOMP -> ''` */
-		object Reduce32: Reduce(0, { NonTerminal.MoreComp(listOf()) })
+		/** `COND     -> boolstr comp COND` */
+		object Reduce31: Reduce(3, NonTerminal::Cond)
 
 		/** `ELSE     -> else lbrace BLOCK rbrace` */
-		object Reduce33: Reduce(4, NonTerminal::Else)
+		object Reduce32: Reduce(4, NonTerminal::Else)
 
 		/** `ELSE     -> ''` */
-		object Reduce34: Reduce(0, { NonTerminal.Else(listOf()) })
+		object Reduce33: Reduce(0, { NonTerminal.Else(listOf()) })
 
 		/** `RETURN   -> return RHS semi` */
-		object Reduce35: Reduce(3, NonTerminal::Return)
+		object Reduce34: Reduce(3, NonTerminal::Return)
 
 		/** `CDECL    -> class id lbrace ODECL rbrace` */
-		object Reduce36: Reduce(5, NonTerminal::Cdecl)
+		object Reduce35: Reduce(5, NonTerminal::Cdecl)
 
 		/**
 		 * `ODECL    -> VDECL ODECL`,
 		 * `ODECL    -> FDECL ODECL`
 		 */
-		object Reduce37_38: Reduce(2, NonTerminal::Odecl)
+		object Reduce36_37: Reduce(2, NonTerminal::Odecl)
 
 		/** `ODECL    -> ''` */
-		object Reduce39: Reduce(0, { NonTerminal.Odecl(listOf()) })
+		object Reduce38: Reduce(0, { NonTerminal.Odecl(listOf()) })
 	}
 }

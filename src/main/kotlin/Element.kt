@@ -59,7 +59,6 @@ sealed interface NonTerminal: Element {
 	data class Block(override val children: List<Element>): NonTerminal
 	data class Stmt(override val children: List<Element>): NonTerminal
 	data class Cond(override val children: List<Element>): NonTerminal
-	data class MoreComp(override val children: List<Element>): NonTerminal
 	data class Else(override val children: List<Element>): NonTerminal
 	data class Return(override val children: List<Element>): NonTerminal
 	data class Cdecl(override val children: List<Element>): NonTerminal

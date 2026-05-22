@@ -194,14 +194,14 @@ interface SlrState {
 	typealias State24 = State21_22_23_24
 	object State21_22_23_24: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
-			Token.Type.ASSIGN -> Action.Reduce.Reduce8_9_10_11
+			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
 			else -> Action.Error
 		}
 	}
 
 	object State25: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
-			Token.Type.ASSIGN, Token.Type.RPAREN -> Action.Reduce.Reduce13
+			Token.Type.SEMI, Token.Type.RPAREN -> Action.Reduce.Reduce13
 			Token.Type.ADDSUB -> Action.Shift(State35)
 			else -> Action.Error
 		}
@@ -209,7 +209,7 @@ interface SlrState {
 
 	object State26: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
-			Token.Type.ASSIGN, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce15
+			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce15
 			Token.Type.MULTDIV -> Action.Shift(State36)
 			else -> Action.Error
 		}

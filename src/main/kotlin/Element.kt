@@ -24,7 +24,7 @@ sealed interface Element {
 /**
  * Represents a single token(terminal): `id`, `num`, `literal`, and so on.
  */
-class Token(val type: Type, override val pos: Int): Element {
+data class Token(val type: Type, override val pos: Int): Element {
 	enum class Type {
 		NUM, CHARACTER, BOOLSTR, LITERAL,
 		VTYPE, ID, IF, ELSE, WHILE, RETURN,
@@ -70,6 +70,7 @@ sealed interface NonTerminal: Element {
 					is Vdecl -> variables += it.toAST()
 					is FDecl -> functions += it.toAST()
 					is Cdecl -> classes += it.toAST()
+					is Code -> return@forEach
 					else -> throw IllegalArgumentException("$it not allowed at top-level")
 				}
 			}

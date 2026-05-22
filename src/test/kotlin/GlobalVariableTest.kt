@@ -12,11 +12,13 @@ import kotlin.test.Ignore
 import kotlin.test.Test
 
 @Suppress("TestMethodWithoutAssertion")
-class PsjParserTest {
+class GlobalVariableTest {
 	@Test
 	fun `global variable declaration`() {
 		testInline("vtype id semi") {
-			nodeOf<VariableTree> {}
+			nodeOf<VariableTree> {
+				nullNode()
+			}
 			end()
 		}
 	}
@@ -26,7 +28,6 @@ class PsjParserTest {
 		testInline("vtype id assign literal semi") {
 			nodeOf<VariableTree> {
 				nodeOf<LiteralTree> {}
-				end()
 			}
 			end()
 		}
@@ -38,7 +39,6 @@ class PsjParserTest {
 		testInline("vtype id assign character semi") {
 			nodeOf<VariableTree> {
 				nodeOf<CharacterTree> {}
-				end()
 			}
 			end()
 		}
@@ -49,7 +49,6 @@ class PsjParserTest {
 		testInline("vtype id assign boolstr semi") {
 			nodeOf<VariableTree> {
 				nodeOf<BooleanLiteralTree> {}
-				end()
 			}
 			end()
 		}
@@ -62,7 +61,6 @@ class PsjParserTest {
 				nodeOf<AddSubTree> {
 					nodeOf<NumberTree> {}
 					nodeOf<NumberTree> {}
-					end()
 				}
 				end()
 			}
@@ -77,7 +75,6 @@ class PsjParserTest {
 				nodeOf<MultDivTree> {
 					nodeOf<NumberTree> {}
 					nodeOf<NumberTree> {}
-					end()
 				}
 				end()
 			}
@@ -94,11 +91,8 @@ class PsjParserTest {
 					nodeOf<MultDivTree> {
 						nodeOf<NumberTree> {}
 						nodeOf<NumberTree> {}
-						end()
 					}
-					end()
 				}
-				end()
 			}
 			end()
 		}
@@ -108,12 +102,9 @@ class PsjParserTest {
 					nodeOf<MultDivTree> {
 						nodeOf<NumberTree> {}
 						nodeOf<NumberTree> {}
-						end()
 					}
 					nodeOf<NumberTree> {}
-					end()
 				}
-				end()
 			}
 			end()
 		}
@@ -127,12 +118,9 @@ class PsjParserTest {
 					nodeOf<AddSubTree> {
 						nodeOf<NumberTree> {}
 						nodeOf<NumberTree> {}
-						end()
 					}
 					nodeOf<NumberTree> {}
-					end()
 				}
-				end()
 			}
 			end()
 		}
@@ -143,11 +131,36 @@ class PsjParserTest {
 					nodeOf<MultDivTree> {
 						nodeOf<NumberTree> {}
 						nodeOf<NumberTree> {}
-						end()
 					}
-					end()
 				}
-				end()
+			}
+			end()
+		}
+	}
+
+	@Test
+	fun `global variable using other variables`() {
+		testInline("vtype id assign num addsub id multdiv num semi") {
+			nodeOf<VariableTree> {
+				nodeOf<AddSubTree> {
+					nodeOf<NumberTree> {}
+					nodeOf<MultDivTree> {
+						nodeOf<IdentifierTree> {}
+						nodeOf<NumberTree> {}
+					}
+				}
+			}
+			end()
+		}
+		testInline("vtype id assign id multdiv num addsub id semi") {
+			nodeOf<VariableTree> {
+				nodeOf<AddSubTree> {
+					nodeOf<MultDivTree> {
+						nodeOf<IdentifierTree> {}
+						nodeOf<NumberTree> {}
+					}
+					nodeOf<IdentifierTree> {}
+				}
 			}
 			end()
 		}

@@ -8,6 +8,8 @@
 
 package io.github.spacedvoid.psj
 
+import java.io.CharArrayWriter
+import java.io.LineNumberReader
 import java.io.Reader
 
 /**
@@ -16,38 +18,44 @@ import java.io.Reader
  * Acts as the separator from LR parsing, providing the [shift] operation.
  */
 class TokenProvider(source: Reader) {
-	private val source = source.readText().toCharArray()
+	private val source: CharArray = CharArrayWriter().also { LineNumberReader(source).transferTo(it) }.toCharArray()
 	private val tokens: List<Token>
 	private val lineStarts: List<Int>
 
 	init {
 		val result = mutableListOf<Token>()
-		val lines = mutableListOf<Int>()
+		val lines = mutableListOf(0)
 		var i = 0
 		while(i < this.source.size) {
-			var j = i
-			while(j < this.source.size && this.source[j] != ' ' && this.source[j] != '\n' && this.source[j] != '\r') j++
-			val token = String(this.source, i, j)
+			when(this.source[i]) {
+				' ', '\t' -> i++
+				'\n' -> {
+					i++
+					lines += i
+				}
+				else -> break
+			}
+		}
+		while(i < this.source.size) {
+			var len = 0
+			while(i + len < this.source.size && when(this.source[i + len]) { ' ', '\t', '\n' -> false; else -> true }) len++
+			val token = String(this.source, i, len)
 			val type = (Token.Type.values[token]
-				?: throw IllegalArgumentException("Unknown token at line ${lines.size + 1}, column ${j - (lines.lastOrNull() ?: 0)}: $token"))
+				?: throw IllegalArgumentException("Unknown token at line ${lines.size}, column ${i + len - lines.last()}: $token"))
 			result += Token(type, i)
-			while(j < this.source.size) {
-				when(this.source[j]) {
-					' ' -> j++
-					'\t' -> j += 4
+			i += len
+			while(i < this.source.size) {
+				when(this.source[i]) {
+					' ', '\t' -> i++
 					'\n' -> {
-						j++
-						lines += j
-					}
-					'\r' if(j + 1 < this.source.size && this.source[j + 1] == '\n') -> {
-						j += 2
-						lines += j
+						i++
+						lines += i
 					}
 					else -> break
 				}
 			}
-			i = j
 		}
+		lines += this.source.size + 1
 		this.tokens = result
 		this.lineStarts = lines
 	}
@@ -58,18 +66,18 @@ class TokenProvider(source: Reader) {
 		private set
 
 	fun shift(): Token = this.next.also {
-		if(this.iterator.hasNext()) this.iterator.next() else Token(Token.Type.END, -1)
+		this.next = if(this.iterator.hasNext()) this.iterator.next() else Token(Token.Type.END, -1)
 	}
 
 	fun highlight(token: Token): String {
-		val lineNumber = this.lineStarts.binarySearch(token.pos).let { if(it >= 0) it + 1 else -it }
-		val column = token.pos - this.lineStarts[lineNumber - 1]
-		var lineEnd = this.lineStarts[lineNumber] - 1
-		if(this.source[lineEnd] == '\r') lineEnd--
+		val lineIndex = this.lineStarts.binarySearch(token.pos).let { if(it >= 0) it else -it - 2 }
+		val lineLength = this.lineStarts[lineIndex + 1] - this.lineStarts[lineIndex] - 1
+		val lineStr = String(this.source, this.lineStarts[lineIndex], lineLength)
+		val columnIndex = token.pos - this.lineStarts[lineIndex] + 3 * lineStr.count { it == '\t' }
 		return """
-			At line $lineNumber column $column:
-			${String(this.source, this.lineStarts[lineNumber - 1], lineEnd)}
-			${" ".repeat(column)}${"~".repeat(token.type.toString().length)}
+			At line ${lineIndex + 1} column ${columnIndex + 1}:
+			$lineStr
+			${" ".repeat(columnIndex)}^${"~".repeat(token.type.toString().length - 1)}
 		""".trimIndent()
 	}
 }

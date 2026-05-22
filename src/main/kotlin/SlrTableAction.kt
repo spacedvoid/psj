@@ -38,7 +38,7 @@ fun interface Action {
 	 */
 	object Error: Action {
 		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult {
-			println("Unexpected token '${tokenProvider.next.type}':")
+			println("Error: Unexpected token '${tokenProvider.next.type}':")
 			println(tokenProvider.highlight(tokenProvider.next))
 			return TokenAcceptResult.REJECT
 		}
@@ -72,16 +72,25 @@ fun interface Action {
 			tokenProvider: TokenProvider,
 			elements: MutableList<Element>
 		): TokenAcceptResult {
-			if(states.size < this.count) throw AssertionError(
-				"Cannot remove ${this.count} states from ${states.size} states:\nStates: $states\nElements: $elements\nNext token: ${tokenProvider.next}"
-			)
-			if(elements.size < this.count) throw AssertionError(
-				"Cannot remove ${this.count} elements from ${elements.size} elements:\nStates: $states\nElements: $elements\nNext token: ${tokenProvider.next}"
-			)
+			if(states.size < this.count) throw AssertionError("""
+				Cannot remove ${this.count} states from ${states.size} states:
+				States: $states
+				Elements: $elements
+				Next token: ${tokenProvider.next}
+				Reduction: ${this.reduction}
+			""".trimIndent())
+			if(elements.size < this.count) throw AssertionError("""
+				Cannot remove ${this.count} elements from ${elements.size} elements:
+				States: $states
+				Elements: $elements
+				Next token: ${tokenProvider.next}
+				Reduction: ${this.reduction}
+			""".trimIndent())
 			val elementsToRemove = elements.subList(elements.size - this.count, elements.size)
-			val nonTerminal = this.reduction(elementsToRemove)
+			val nonTerminal = this.reduction(elementsToRemove.toList())
 			elementsToRemove.clear()
 			states.subList(states.size - this.count, states.size).clear()
+			elements += nonTerminal
 			val nextState = states.last().goto(nonTerminal)
 			if(nextState == null) {
 				println("Unexpected token '${tokenProvider.next.type}':")

@@ -126,7 +126,7 @@ sealed interface NonTerminal: Element {
 		override fun toAST(): FunctionTree {
 			val block = (this.children[6] as Block).toAST()
 			val returnTree = (this.children[7] as Return).toAST()
-			val arg = this.children[1] as Arg
+			val arg = this.children[3] as Arg
 			if(arg.children.isEmpty()) return FunctionTree(listOf(), block, returnTree)
 			val arguments = mutableListOf(VariableTree(null))
 			var current = arg.children[2] as MoreArgs

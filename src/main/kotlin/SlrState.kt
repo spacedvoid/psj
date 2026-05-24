@@ -668,7 +668,12 @@ interface SlrState {
 
 	object State76: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
-			Token.Type.RPAREN -> Action.Reduce.Reduce31
+			Token.Type.VTYPE -> Action.Shift(State53)
+			Token.Type.ID -> Action.Shift(State54)
+			Token.Type.RBRACE -> Action.Reduce.Reduce25
+			Token.Type.IF -> Action.Shift(State51)
+			Token.Type.WHILE -> Action.Shift(State52)
+			Token.Type.RETURN -> Action.Reduce.Reduce25
 			else -> Action.Error()
 		}
 

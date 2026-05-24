@@ -53,6 +53,6 @@ class TreeTester(private val assertions: Node.() -> Unit) {
 	}
 }
 
-fun testInline(code: String, assertions: TreeTester.Node.() -> Unit = {}) {
+fun testInline(code: String, assertions: TreeTester.Node.() -> Unit) {
 	TreeTester(assertions).test(StringReader(code).use { parse(it) } ?: throw AssertionError("Parse failed, see above for details"))
 }

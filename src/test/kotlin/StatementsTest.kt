@@ -275,4 +275,167 @@ class StatementsTest {
 			end()
 		}
 	}
+
+	@Test
+	fun `simple while statement`() {
+		testInline("""
+			vtype id lparen rparen lbrace
+				while lparen boolstr rparen lbrace
+					id assign id addsub num semi
+				rbrace
+				return num semi
+			rbrace
+		""".trimIndent()) {
+			nodeOf<FunctionTree> {
+				nodeOf<BlockTree> {
+					nodeOf<WhileTree> {
+						nodeOf<ConditionTree> {
+							nodeOf<BooleanLiteralTree> {}
+							end()
+						}
+						nodeOf<BlockTree> {
+							nodeOf<VariableAssignTree> {
+								nodeOf<AddSubTree> {
+									nodeOf<IdentifierTree> {}
+									nodeOf<NumberTree> {}
+								}
+							}
+						}
+					}
+					end()
+				}
+				nodeOf<ReturnTree> {
+					nodeOf<NumberTree> {}
+				}
+			}
+			end()
+		}
+	}
+
+	@Test
+	fun `while statement with two booleans`() {
+		testInline(
+			"""
+			vtype id lparen rparen lbrace
+				while lparen boolstr comp boolstr rparen lbrace
+					id assign id addsub num semi
+				rbrace
+				return num semi
+			rbrace
+		""".trimIndent()
+		) {
+			nodeOf<FunctionTree> {
+				nodeOf<BlockTree> {
+					nodeOf<WhileTree> {
+						nodeOf<ConditionTree> {
+							nodeOf<BooleanLiteralTree> {}
+							nodeOf<BooleanLiteralTree> {}
+							end()
+						}
+						nodeOf<BlockTree> {
+							nodeOf<VariableAssignTree> {
+								nodeOf<AddSubTree> {
+									nodeOf<IdentifierTree> {}
+									nodeOf<NumberTree> {}
+								}
+							}
+						}
+					}
+					end()
+				}
+				nodeOf<ReturnTree> {
+					nodeOf<NumberTree> {}
+				}
+			}
+			end()
+		}
+	}
+
+	@Test
+	fun `while statement with three booleans`() {
+		testInline(
+			"""
+			vtype id lparen rparen lbrace
+				while lparen boolstr comp boolstr comp boolstr rparen lbrace
+					id assign id addsub num semi
+				rbrace
+				return num semi
+			rbrace
+		""".trimIndent()
+		) {
+			nodeOf<FunctionTree> {
+				nodeOf<BlockTree> {
+					nodeOf<WhileTree> {
+						nodeOf<ConditionTree> {
+							nodeOf<BooleanLiteralTree> {}
+							nodeOf<BooleanLiteralTree> {}
+							nodeOf<BooleanLiteralTree> {}
+							end()
+						}
+						nodeOf<BlockTree> {
+							nodeOf<VariableAssignTree> {
+								nodeOf<AddSubTree> {
+									nodeOf<IdentifierTree> {}
+									nodeOf<NumberTree> {}
+								}
+							}
+						}
+					}
+					end()
+				}
+				nodeOf<ReturnTree> {
+					nodeOf<NumberTree> {}
+				}
+			}
+			end()
+		}
+	}
+
+	@Test
+	fun `nested while statements`() {
+		testInline(
+			"""
+			vtype id lparen rparen lbrace
+				while lparen boolstr rparen lbrace
+					while lparen boolstr rparen lbrace
+						id assign id addsub num semi
+					rbrace
+				rbrace
+				return num semi
+			rbrace
+		""".trimIndent()
+		) {
+			nodeOf<FunctionTree> {
+				nodeOf<BlockTree> {
+					nodeOf<WhileTree> {
+						nodeOf<ConditionTree> {
+							nodeOf<BooleanLiteralTree> {}
+							end()
+						}
+						nodeOf<BlockTree> {
+							nodeOf<WhileTree> {
+								nodeOf<ConditionTree> {
+									nodeOf<BooleanLiteralTree> {}
+									end()
+								}
+								nodeOf<BlockTree> {
+									nodeOf<VariableAssignTree> {
+										nodeOf<AddSubTree> {
+											nodeOf<IdentifierTree> {}
+											nodeOf<NumberTree> {}
+										}
+									}
+								}
+							}
+						}
+					}
+					end()
+				}
+				nodeOf<ReturnTree> {
+					nodeOf<NumberTree> {}
+				}
+			}
+			end()
+		}
+	}
 }

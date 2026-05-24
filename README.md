@@ -2,15 +2,13 @@
 
 Syntax analyzer for a random assignment.
 
-Folder structure:
-- Executables: `/bin`
-- Sources: `/src`
-- Binaries(including dependencies, `psj-1.0.0.jar` is the analyzer): `/libs`
-- Documentations: `/docs`
+Base CFG, which is a simplified version of Java, is described in [cfg.md].
 
 ### Run
 
 ```
-cd bin
-syntax_analyzer <file>
+gradlew run <token_file>
 ```
+
+The token file should only consist of the terminals used in the CFG,
+and whitespace characters including `\n`, `\r`, `\t`, and ` `.

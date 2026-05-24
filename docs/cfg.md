@@ -1,3 +1,6 @@
+(Due to the assignment's requirements, the initial CFG has ambiguities that needs to be resolved.
+The final CFG and the SLR parsing table are described at the last section.)
+
 The initial CFG is as below(expanded all `|` into separate productions, `''` is the epsilon):
 
 ```text
@@ -118,3 +121,5 @@ ODECL    -> ''
 
 So the resulting SLR table is:
 ![](slr-table.png)
+
+(Source: http://jsmachines.sourceforge.net/machines/slr.html)

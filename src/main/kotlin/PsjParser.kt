@@ -20,6 +20,7 @@ fun main(args: Array<String>) {
 	val file = Path(args[0])
 	require(file.exists() && file.isRegularFile()) { "File ${args[0]} cannot be found or is not a file" }
 	Files.newBufferedReader(file, StandardCharsets.UTF_8).use { parse(it) }
+		?: throw IllegalArgumentException("Parse failed, see above for details")
 }
 
 fun parse(source: Reader): Tree? {

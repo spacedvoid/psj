@@ -36,9 +36,9 @@ fun interface Action {
 	/**
 	 * Terminates the parsing by rejecting it.
 	 */
-	object Error: Action {
+	class Error(private val reason: String? = null): Action {
 		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult {
-			println("Error: Unexpected token '${tokenProvider.next.type}':")
+			println("Error: ${this.reason ?: "Unexpected token '${tokenProvider.next.type}'"}:")
 			println(tokenProvider.highlight(tokenProvider.next))
 			return TokenAcceptResult.REJECT
 		}

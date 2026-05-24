@@ -28,7 +28,7 @@ interface SlrState {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.CLASS -> Action.Shift(State6)
 			Token.Type.END -> Action.Reduce.Reduce4
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -41,7 +41,7 @@ interface SlrState {
 	object State1: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.END -> Action.Terminate
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -50,7 +50,7 @@ interface SlrState {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.CLASS -> Action.Shift(State6)
 			Token.Type.END -> Action.Reduce.Reduce4
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -63,7 +63,7 @@ interface SlrState {
 	object State5: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State10)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -75,14 +75,14 @@ interface SlrState {
 	object State6: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State12)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State7_8_9: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.END -> Action.Reduce.Reduce1_2_3
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -91,21 +91,21 @@ interface SlrState {
 			Token.Type.SEMI -> Action.Shift(State13)
 			Token.Type.ASSIGN -> Action.Shift(State15)
 			Token.Type.LPAREN -> Action.Shift(State14)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State11: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State16)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State12: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State17)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -115,7 +115,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN, Token.Type.CLASS, Token.Type.END ->
 				Action.Reduce.Reduce5_6
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -123,7 +123,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State19)
 			Token.Type.RPAREN -> Action.Reduce.Reduce21
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -140,7 +140,7 @@ interface SlrState {
 			Token.Type.BOOLSTR -> Action.Shift(State24)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -156,7 +156,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -170,21 +170,21 @@ interface SlrState {
 	object State18: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State33)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State19: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State34)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State20: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce7
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -195,7 +195,7 @@ interface SlrState {
 	object State21_22_23_24: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
-			else -> Action.Error
+			else -> Action.Error("Expected a semicolon")
 		}
 	}
 
@@ -203,7 +203,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.RPAREN -> Action.Reduce.Reduce13
 			Token.Type.ADDSUB -> Action.Shift(State35)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -211,7 +211,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce15
 			Token.Type.MULTDIV -> Action.Shift(State36)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -220,7 +220,7 @@ interface SlrState {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -236,14 +236,14 @@ interface SlrState {
 	object State28_29: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.MULTDIV, Token.Type.RPAREN -> Action.Reduce.Reduce17_18
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State30: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State38)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -253,7 +253,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -267,7 +267,7 @@ interface SlrState {
 	object State33: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State41)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -275,7 +275,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
 			Token.Type.COMMA -> Action.Shift(State43)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -289,7 +289,7 @@ interface SlrState {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -305,7 +305,7 @@ interface SlrState {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -318,21 +318,21 @@ interface SlrState {
 	object State37: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State46)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State38: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.CLASS, Token.Type.END -> Action.Reduce.Reduce35
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State39_40: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Reduce.Reduce36_37
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -343,7 +343,7 @@ interface SlrState {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce25
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -358,42 +358,42 @@ interface SlrState {
 	object State42: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce20
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State43: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State55)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State44: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.RPAREN -> Action.Reduce.Reduce12
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State45: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce14
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State46: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.MULTDIV, Token.Type.RPAREN -> Action.Reduce.Reduce16
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State47: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RETURN -> Action.Shift(State57)
-			else -> Action.Error
+			else -> Action.Error("Return statement expected")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -409,7 +409,7 @@ interface SlrState {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce25
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -425,35 +425,35 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce26
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State50: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State59)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State51: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State60)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State52: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State61)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State53: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State62)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -465,21 +465,21 @@ interface SlrState {
 	object State54: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ASSIGN -> Action.Shift(State15)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State55: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State63)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State56: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State64)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -491,7 +491,7 @@ interface SlrState {
 			Token.Type.BOOLSTR -> Action.Shift(State24)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -506,7 +506,7 @@ interface SlrState {
 	object State58: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce24
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -514,14 +514,14 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce27
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State60: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -533,7 +533,7 @@ interface SlrState {
 	object State61: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -546,7 +546,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State13)
 			Token.Type.ASSIGN -> Action.Shift(State15)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -554,7 +554,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
 			Token.Type.COMMA -> Action.Shift(State43)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -566,21 +566,21 @@ interface SlrState {
 	object State64: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.RBRACE, Token.Type.CLASS, Token.Type.END -> Action.Reduce.Reduce19
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State65: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State70)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State66: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State71)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -588,42 +588,42 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce30
 			Token.Type.COMP -> Action.Shift(State72)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State68: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State73)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State69: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce22
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State70: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Reduce.Reduce34
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State71: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State74)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State72: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -635,7 +635,7 @@ interface SlrState {
 	object State73: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State76)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -647,7 +647,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -662,14 +662,14 @@ interface SlrState {
 	object State75: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce31
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State76: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce31
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -684,14 +684,14 @@ interface SlrState {
 	object State77: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State79)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State78: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State80)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -700,7 +700,7 @@ interface SlrState {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce33
 			Token.Type.ELSE -> Action.Shift(State82)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -713,7 +713,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce29
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -721,14 +721,14 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce28
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
 	object State82: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State83)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -740,7 +740,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -755,7 +755,7 @@ interface SlrState {
 	object State84: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State85)
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 
@@ -763,7 +763,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce32
-			else -> Action.Error
+			else -> Action.Error()
 		}
 	}
 }

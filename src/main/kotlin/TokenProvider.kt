@@ -70,6 +70,9 @@ class TokenProvider(source: Reader) {
 	}
 
 	fun highlight(token: Token): String {
+		if(token.pos !in this.source.indices)
+			return if(token.type == Token.Type.END && this.tokens.isNotEmpty()) highlight(this.tokens.last())
+			else "Position information unavailable"
 		val lineIndex = this.lineStarts.binarySearch(token.pos).let { if(it >= 0) it else -it - 2 }
 		val lineLength = this.lineStarts[lineIndex + 1] - this.lineStarts[lineIndex] - 1
 		val lineStr = String(this.source, this.lineStarts[lineIndex], lineLength)

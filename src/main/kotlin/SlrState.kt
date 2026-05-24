@@ -253,7 +253,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error()
+			else -> Action.Error("Closing brace expected")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {

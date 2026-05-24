@@ -168,7 +168,7 @@ sealed interface NonTerminal: Element {
 					(this.children[5] as Block).toAST(),
 					(this.children[7] as Else).let {
 						@Suppress("UNCHECKED_CAST")
-						if(it.children.isEmpty()) null else BlockTree(it.children as List<StatementTree>)
+						if(it.children.isEmpty()) null else (it.children[2] as Block).toAST()
 					}
 				)
 				Token.Type.WHILE -> WhileTree(
@@ -185,10 +185,11 @@ sealed interface NonTerminal: Element {
 		override fun toAST(): BooleanTree {
 			var current = this
 			val booleans = mutableListOf<BooleanLiteralTree>()
-			while(current.children.isNotEmpty()) {
+			while(current.children.size == 3) {
 				booleans += BooleanLiteralTree
-				current = current.children[1] as Cond
+				current = current.children[2] as Cond
 			}
+			booleans += BooleanLiteralTree
 			return ConditionTree(booleans)
 		}
 	}

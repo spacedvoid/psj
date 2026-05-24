@@ -163,8 +163,7 @@ class GlobalFunctionTest {
 
 	@Test
 	fun `test function with two arguments`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen vtype id comma vtype id rparen lbrace
 				return literal semi
 			rbrace
@@ -189,9 +188,38 @@ class GlobalFunctionTest {
 	}
 
 	@Test
-	fun `test function with five arguments`() {
+	fun `test function with three arguments`() {
 		testInline(
 			"""
+			vtype id lparen vtype id comma vtype id comma vtype id rparen lbrace
+				return literal semi
+			rbrace
+		""".trimIndent()
+		) {
+			nodeOf<FunctionTree> {
+				nodeOf<VariableTree> {
+					nullNode()
+				}
+				nodeOf<VariableTree> {
+					nullNode()
+				}
+				nodeOf<VariableTree> {
+					nullNode()
+				}
+				nodeOf<BlockTree> {
+					end()
+				}
+				nodeOf<ReturnTree> {
+					nodeOf<LiteralTree> {}
+				}
+			}
+			end()
+		}
+	}
+
+	@Test
+	fun `test function with five arguments`() {
+		testInline("""
 			vtype id lparen vtype id comma vtype id comma vtype id comma vtype id comma vtype id rparen lbrace
 				return literal semi
 			rbrace

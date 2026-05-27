@@ -22,6 +22,7 @@ class TokenProvider(source: Reader) {
 	private val tokens: List<Token>
 	private val lineStarts: List<Int>
 
+	// Shouldn't really be this long, but it would be better than *initializing* with a separate function
 	init {
 		val result = mutableListOf<Token>()
 		val lines = mutableListOf(0)
@@ -62,13 +63,24 @@ class TokenProvider(source: Reader) {
 
 	private val iterator = this.tokens.iterator()
 
+	/**
+	 * The token right after the separator, or the first token of the right substring.
+	 */
 	var next: Token = if(this.iterator.hasNext()) this.iterator.next() else Token(Token.Type.END, -1)
 		private set
 
+	/**
+	 * Shifts the separator and returns the skipped token.
+	 */
 	fun shift(): Token = this.next.also {
 		this.next = if(this.iterator.hasNext()) this.iterator.next() else Token(Token.Type.END, -1)
 	}
 
+	/**
+	 * Returns a user-friendly string that highlights the given [token] from the source code's corresponding line.
+	 *
+	 * Position of [EOF][Token.Type.END] or invalid tokens are not available.
+	 */
 	fun highlight(token: Token): String {
 		if(token.pos !in this.source.indices)
 			return if(token.type == Token.Type.END && this.tokens.isNotEmpty()) highlight(this.tokens.last())

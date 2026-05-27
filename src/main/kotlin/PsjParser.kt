@@ -23,6 +23,9 @@ fun main(args: Array<String>) {
 		?: throw IllegalArgumentException("Parse failed, see above for details")
 }
 
+/**
+ * Parses the [source] into an [AST][Tree].
+ */
 fun parse(source: Reader): Tree? {
 	val tokenProvider = TokenProvider(source)
 	val elements = mutableListOf<Element>()

@@ -19,12 +19,16 @@ interface SlrState {
 	 */
 	fun action(token: Token): Action
 	/**
-	 * Returns the next state to move given the latest [nonTerminal] produced by a reduction.
+	 * Returns the next state to move to given the latest [nonTerminal] produced by a reduction.
 	 */
 	fun goto(nonTerminal: NonTerminal): SlrState? = null
 
-	// Non-commented states are mostly related to expressions - arithmetic operations, parenthesis, etc.
-	// Error messages for reducing blocks are omitted because we don't know what would come next.
+	/*
+	 * Each state is commented with a simple description, not as a documentation,
+	 * since each state of an SLR parser does not strictly mean a specific situation.
+	 * Non-commented states are mostly related to expressions - arithmetic operations, parenthesis, etc.
+	 * Error messages for reducing blocks are omitted because we don't know what would come next.
+	 */
 
 	// Top-level declaration
 	object State0: SlrState {

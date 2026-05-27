@@ -29,15 +29,22 @@ fun interface Action {
 	 * Terminates the parsing by accepting it.
 	 */
 	object Terminate: Action {
-		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult =
-			TokenAcceptResult.ACCEPT
+		override fun invoke(
+			states: ArrayDeque<SlrState>,
+			tokenProvider: TokenProvider,
+			elements: MutableList<Element>
+		): TokenAcceptResult = TokenAcceptResult.ACCEPT
 	}
 
 	/**
 	 * Terminates the parsing by rejecting it.
 	 */
 	class Error(private val reason: String? = null): Action {
-		override fun invoke(states: ArrayDeque<SlrState>, tokenProvider: TokenProvider, elements: MutableList<Element>): TokenAcceptResult {
+		override fun invoke(
+			states: ArrayDeque<SlrState>,
+			tokenProvider: TokenProvider,
+			elements: MutableList<Element>
+		): TokenAcceptResult {
 			println("Error: ${this.reason ?: "Unexpected token '${tokenProvider.next.type}'"}:")
 			println(tokenProvider.highlight(tokenProvider.next))
 			return TokenAcceptResult.REJECT
@@ -45,7 +52,7 @@ fun interface Action {
 	}
 
 	/**
-	 * A shift action to the [nextState].
+	 * A shift action with a [nextState].
 	 */
 	class Shift(private val nextState: SlrState): Action {
 		override fun invoke(
@@ -62,7 +69,7 @@ fun interface Action {
 	/**
 	 * A reduction.
 	 *
-	 * The implementation simply removes [count] elements from the left substring
+	 * The implementation simply removes [count] elements from the right of the left substring
 	 * and cumulates them into the corresponding [NonTerminal].
 	 * The exact production to use is implemented with `ReduceN` objects.
 	 */

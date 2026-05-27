@@ -112,7 +112,7 @@ fun interface Action {
 		object Reduce4: Reduce(0, { NonTerminal.Code(listOf()) })
 
 		/**
-		 * VDECL    -> vtype id semi`,
+		 * `VDECL    -> vtype id semi`,
 		 * `VDECL    -> vtype ASSIGN semi`
 		 */
 		object Reduce5_6: Reduce(3, NonTerminal::Vdecl)

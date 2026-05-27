@@ -23,12 +23,16 @@ interface SlrState {
 	 */
 	fun goto(nonTerminal: NonTerminal): SlrState? = null
 
+	// Non-commented states are mostly related to expressions - arithmetic operations, parenthesis, etc.
+	// Error messages for reducing blocks are omitted because we don't know what would come next.
+
+	// Top-level declaration
 	object State0: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.CLASS -> Action.Shift(State6)
 			Token.Type.END -> Action.Reduce.Reduce4
-			else -> Action.Error()
+			else -> Action.Error("Expected a declaration")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -38,6 +42,7 @@ interface SlrState {
 		}
 	}
 
+	// End of code
 	object State1: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.END -> Action.Terminate
@@ -45,12 +50,13 @@ interface SlrState {
 		}
 	}
 
+	// More top-level declarations
 	object State2_3_4: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.CLASS -> Action.Shift(State6)
 			Token.Type.END -> Action.Reduce.Reduce4
-			else -> Action.Error()
+			else -> Action.Error("Expected a declaration")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -60,10 +66,11 @@ interface SlrState {
 		}
 	}
 
+	// Variable or function identifier
 	object State5: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State10)
-			else -> Action.Error()
+			else -> Action.Error("Expected an identifier")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -72,13 +79,15 @@ interface SlrState {
 		}
 	}
 
+	// Class identifier
 	object State6: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State12)
-			else -> Action.Error()
+			else -> Action.Error("Expected an identifier")
 		}
 	}
 
+	// End of top-level declaration
 	object State7_8_9: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.END -> Action.Reduce.Reduce1_2_3
@@ -86,31 +95,35 @@ interface SlrState {
 		}
 	}
 
+	// Variable or function definition
 	object State10: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State13)
 			Token.Type.ASSIGN -> Action.Shift(State15)
 			Token.Type.LPAREN -> Action.Shift(State14)
-			else -> Action.Error()
+			else -> Action.Error("Expected an expression or ';'")
 		}
 	}
 
+	// End of variable definition
 	object State11: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State16)
-			else -> Action.Error()
+			else -> Action.Error("Expected ';'")
 		}
 	}
 
+	// Class opening brace
 	object State12: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State17)
-			else -> Action.Error()
+			else -> Action.Error("Expected '{'")
 		}
 	}
 
 	typealias State13 = State13_16
 	typealias State16 = State13_16
+	// End of variable declaration
 	object State13_16: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN, Token.Type.CLASS, Token.Type.END ->
@@ -119,11 +132,12 @@ interface SlrState {
 		}
 	}
 
+	// Function parameters list
 	object State14: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State19)
 			Token.Type.RPAREN -> Action.Reduce.Reduce21
-			else -> Action.Error()
+			else -> Action.Error("Expected a parameter declaration or ')'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -132,6 +146,7 @@ interface SlrState {
 		}
 	}
 
+	// Expression
 	object State15: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State28)
@@ -140,7 +155,7 @@ interface SlrState {
 			Token.Type.BOOLSTR -> Action.Shift(State24)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error()
+			else -> Action.Error("Expected an expression")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -152,11 +167,12 @@ interface SlrState {
 		}
 	}
 
+	// Class body
 	object State17: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error()
+			else -> Action.Error("Expected a variable or function declaration, or '}'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -167,24 +183,27 @@ interface SlrState {
 		}
 	}
 
+	// End of function parameter declarations
 	object State18: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State33)
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// Function parameter declaration
 	object State19: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State34)
-			else -> Action.Error()
+			else -> Action.Error("Expected an identifier")
 		}
 	}
 
+	// End of expression
 	object State20: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce7
-			else -> Action.Error()
+			else -> Action.Error("Expected ';'")
 		}
 	}
 
@@ -192,10 +211,11 @@ interface SlrState {
 	typealias State22 = State21_22_23_24
 	typealias State23 = State21_22_23_24
 	typealias State24 = State21_22_23_24
+	// Non-numeric expressions
 	object State21_22_23_24: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
-			else -> Action.Error("Expected a semicolon")
+			else -> Action.Error("Expected ';'")
 		}
 	}
 
@@ -215,12 +235,13 @@ interface SlrState {
 		}
 	}
 
+	// Parenthesized expression
 	object State27: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error()
+			else -> Action.Error("Expected an expression")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -233,6 +254,7 @@ interface SlrState {
 
 	typealias State28 = State28_29
 	typealias State29 = State28_29
+	// Numeric expressions(identifiers, number literals)
 	object State28_29: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.MULTDIV, Token.Type.RPAREN -> Action.Reduce.Reduce17_18
@@ -240,20 +262,22 @@ interface SlrState {
 		}
 	}
 
+	// End of class declaration
 	object State30: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State38)
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
 	typealias State31 = State31_32
 	typealias State32 = State31_32
+	// Variable or function declaration in class
 	object State31_32: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error("Closing brace expected")
+			else -> Action.Error()
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -264,18 +288,20 @@ interface SlrState {
 		}
 	}
 
+	// Function opening brace
 	object State33: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State41)
-			else -> Action.Error()
+			else -> Action.Error("Expected '{'")
 		}
 	}
 
+	// End of function parameter
 	object State34: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
 			Token.Type.COMMA -> Action.Shift(State43)
-			else -> Action.Error()
+			else -> Action.Error("Expected ',' or ')'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -322,20 +348,23 @@ interface SlrState {
 		}
 	}
 
+	// More top-level declarations
 	object State38: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.CLASS, Token.Type.END -> Action.Reduce.Reduce35
-			else -> Action.Error()
+			else -> Action.Error("Expected a declaration")
 		}
 	}
 
+	// End of class definition
 	object State39_40: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Reduce.Reduce36_37
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// Block body
 	object State41: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -355,17 +384,19 @@ interface SlrState {
 		}
 	}
 
+	// End of function parameters
 	object State42: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce20
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// More function parameters
 	object State43: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State55)
-			else -> Action.Error()
+			else -> Action.Error("Expected a parameter declaration")
 		}
 	}
 
@@ -390,10 +421,11 @@ interface SlrState {
 		}
 	}
 
+	// Return statement(last statement of function body)
 	object State47: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RETURN -> Action.Shift(State57)
-			else -> Action.Error("Return statement expected")
+			else -> Action.Error("Expected 'return'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -402,6 +434,7 @@ interface SlrState {
 		}
 	}
 
+	// More statements
 	object State48: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -421,6 +454,7 @@ interface SlrState {
 		}
 	}
 
+	// End of local variable declaration
 	object State49: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
@@ -429,31 +463,35 @@ interface SlrState {
 		}
 	}
 
+	// End of assignment
 	object State50: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State59)
-			else -> Action.Error()
+			else -> Action.Error("Expected ';'")
 		}
 	}
 
+	// If statement
 	object State51: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State60)
-			else -> Action.Error()
+			else -> Action.Error("Expected '('")
 		}
 	}
 
+	// While statement
 	object State52: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State61)
-			else -> Action.Error()
+			else -> Action.Error("Expected '('")
 		}
 	}
 
+	// Variable declaration in function
 	object State53: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State62)
-			else -> Action.Error()
+			else -> Action.Error("Expected an identifier")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -462,27 +500,31 @@ interface SlrState {
 		}
 	}
 
+	// Variable assignment
 	object State54: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ASSIGN -> Action.Shift(State15)
-			else -> Action.Error()
+			else -> Action.Error("Expected '='")
 		}
 	}
 
+	// More function parameter declarations
 	object State55: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State63)
-			else -> Action.Error()
+			else -> Action.Error("Expected an identifier")
 		}
 	}
 
+	// End of function body
 	object State56: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State64)
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// Return statement's value
 	object State57: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State28)
@@ -491,7 +533,7 @@ interface SlrState {
 			Token.Type.BOOLSTR -> Action.Shift(State24)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error()
+			else -> Action.Error("Expected an expression")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -503,6 +545,7 @@ interface SlrState {
 		}
 	}
 
+	// End of if/else/while/function block
 	object State58: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce24
@@ -510,6 +553,7 @@ interface SlrState {
 		}
 	}
 
+	// End of assignment statement
 	object State59: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
@@ -518,10 +562,11 @@ interface SlrState {
 		}
 	}
 
+	// If statement condition
 	object State60: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error()
+			else -> Action.Error("Expected a boolean")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -530,10 +575,11 @@ interface SlrState {
 		}
 	}
 
+	// While statement condition
 	object State61: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error()
+			else -> Action.Error("Expected a boolean")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -542,19 +588,21 @@ interface SlrState {
 		}
 	}
 
+	// Variable definition in function
 	object State62: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State13)
 			Token.Type.ASSIGN -> Action.Shift(State15)
-			else -> Action.Error()
+			else -> Action.Error("Expected '=' or ';'")
 		}
 	}
 
+	// End of more function parameters
 	object State63: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
 			Token.Type.COMMA -> Action.Shift(State43)
-			else -> Action.Error()
+			else -> Action.Error("Expected ',' or ')'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -563,67 +611,76 @@ interface SlrState {
 		}
 	}
 
+	// End of function declaration
 	object State64: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.RBRACE, Token.Type.CLASS, Token.Type.END -> Action.Reduce.Reduce19
-			else -> Action.Error()
+			else -> Action.Error("Expected a declaration or ';'")
 		}
 	}
 
+	// End of return statement's value
 	object State65: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State70)
-			else -> Action.Error()
+			else -> Action.Error("Expected ';'")
 		}
 	}
 
+	// End of if condition
 	object State66: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State71)
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// If/while statement condition
 	object State67: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce30
 			Token.Type.COMP -> Action.Shift(State72)
-			else -> Action.Error()
+			else -> Action.Error("Expected an operator or ')'")
 		}
 	}
 
+	// End of while statement condition
 	object State68: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State73)
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// End of function parameters
 	object State69: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce22
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// End of return statement
 	object State70: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Reduce.Reduce34
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// Start of if statement body
 	object State71: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State74)
-			else -> Action.Error()
+			else -> Action.Error("Expected '{'")
 		}
 	}
 
+	// More conditions in if/while statement
 	object State72: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
-			else -> Action.Error()
+			else -> Action.Error("Expected a boolean")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -632,13 +689,16 @@ interface SlrState {
 		}
 	}
 
+	// Start of while statement body
 	object State73: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State76)
-			else -> Action.Error()
+			else -> Action.Error("Expected '{'")
 		}
 	}
 
+	// If statement body
+	// Don't understand why return statements are also handled here, instead of immediately aborting...
 	object State74: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -647,7 +707,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement or '}'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -659,13 +719,15 @@ interface SlrState {
 		}
 	}
 
+	// End of conditions in if/while
 	object State75: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce31
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
+	// While statement body
 	object State76: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -674,7 +736,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement or '}'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -686,20 +748,23 @@ interface SlrState {
 		}
 	}
 
+	// End of if statement body
 	object State77: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State79)
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// End of while statement body
 	object State78: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State80)
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// Optional else statement
 	object State79: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
@@ -714,6 +779,7 @@ interface SlrState {
 		}
 	}
 
+	// End of while statement
 	object State80: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
@@ -722,6 +788,7 @@ interface SlrState {
 		}
 	}
 
+	// End of else
 	object State81: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
@@ -730,13 +797,15 @@ interface SlrState {
 		}
 	}
 
+	// Else block
 	object State82: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State83)
-			else -> Action.Error()
+			else -> Action.Error("Expected '{'")
 		}
 	}
 
+	// Else body
 	object State83: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -745,7 +814,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement or '}'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -757,13 +826,15 @@ interface SlrState {
 		}
 	}
 
+	// End of else block
 	object State84: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State85)
-			else -> Action.Error()
+			else -> Action.Error("Expected '}'")
 		}
 	}
 
+	// End of else
 	object State85: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->

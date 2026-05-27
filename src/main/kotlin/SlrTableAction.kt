@@ -72,20 +72,20 @@ fun interface Action {
 			tokenProvider: TokenProvider,
 			elements: MutableList<Element>
 		): TokenAcceptResult {
-			if(states.size < this.count) throw AssertionError("""
+			assert(states.size < this.count) { """
 				Cannot remove ${this.count} states from ${states.size} states:
 				States: $states
 				Elements: $elements
 				Next token: ${tokenProvider.next}
 				Reduction: ${this.reduction}
-			""".trimIndent())
-			if(elements.size < this.count) throw AssertionError("""
+			""".trimIndent() }
+			assert(elements.size < this.count) { """
 				Cannot remove ${this.count} elements from ${elements.size} elements:
 				States: $states
 				Elements: $elements
 				Next token: ${tokenProvider.next}
 				Reduction: ${this.reduction}
-			""".trimIndent())
+			""".trimIndent() }
 			val elementsToRemove = elements.subList(elements.size - this.count, elements.size)
 			val nonTerminal = this.reduction(elementsToRemove.toList())
 			elementsToRemove.clear()

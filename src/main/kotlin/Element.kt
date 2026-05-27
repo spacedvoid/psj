@@ -71,7 +71,7 @@ sealed interface NonTerminal: Element {
 					is FDecl -> functions += it.toAST()
 					is Cdecl -> classes += it.toAST()
 					is Code -> return@forEach
-					else -> throw IllegalArgumentException("$it not allowed at top-level")
+					else -> throw AssertionError("$it not allowed at top-level")
 				}
 			}
 			return CodeTree(variables, functions, classes)
@@ -93,9 +93,9 @@ sealed interface NonTerminal: Element {
 				Token.Type.LITERAL -> LiteralTree
 				Token.Type.CHARACTER -> CharacterTree
 				Token.Type.BOOLSTR -> BooleanLiteralTree
-				else -> throw IllegalStateException("Undefined expression: $it")
+				else -> throw AssertionError("Undefined expression: $it")
 			}
-			else -> throw IllegalStateException("Undefined expression: $it")
+			else -> throw AssertionError("Undefined expression: $it")
 		}
 	}
 
@@ -118,7 +118,7 @@ sealed interface NonTerminal: Element {
 			Token.Type.LPAREN -> (this.children[1] as Expr).toAST()
 			Token.Type.ID -> IdentifierTree
 			Token.Type.NUM -> NumberTree
-			else -> throw IllegalStateException("Unknown BEXPR starting with $it")
+			else -> throw AssertionError("Unknown BEXPR starting with $it")
 		}
 	}
 
@@ -139,11 +139,11 @@ sealed interface NonTerminal: Element {
 	}
 
 	data class Arg(override val children: List<Element>): NonTerminal {
-		override fun toAST(): Nothing = throw IllegalStateException("Process this non-terminal from NonTerminal.FDecl")
+		override fun toAST(): Nothing = throw AssertionError("Process this non-terminal from NonTerminal.FDecl")
 	}
 
 	data class MoreArgs(override val children: List<Element>): NonTerminal {
-		override fun toAST(): Nothing = throw IllegalStateException("Process this non-terminal from NonTerminal.FDecl")
+		override fun toAST(): Nothing = throw AssertionError("Process this non-terminal from NonTerminal.FDecl")
 	}
 
 	data class Block(override val children: List<Element>): NonTerminal {
@@ -175,9 +175,9 @@ sealed interface NonTerminal: Element {
 					(this.children[2] as Cond).toAST(),
 					(this.children[5] as Block).toAST()
 				)
-				else -> throw IllegalStateException("$it.type not allowed as start of statement")
+				else -> throw AssertionError("$it.type not allowed as start of statement")
 			}
-			else -> throw IllegalStateException("$it.type not allowed as start of statement")
+			else -> throw AssertionError("$it.type not allowed as start of statement")
 		}
 	}
 
@@ -195,7 +195,7 @@ sealed interface NonTerminal: Element {
 	}
 
 	data class Else(override val children: List<Element>): NonTerminal {
-		override fun toAST(): Nothing = throw IllegalStateException("Process this non-terminal from NonTerminal.If")
+		override fun toAST(): Nothing = throw AssertionError("Process this non-terminal from NonTerminal.If")
 	}
 
 	data class Return(override val children: List<Element>): NonTerminal {
@@ -211,7 +211,7 @@ sealed interface NonTerminal: Element {
 				when(val it = current.children[0]) {
 					is Vdecl -> variables += it.toAST()
 					is FDecl -> functions += it.toAST()
-					else -> throw IllegalStateException("$it not allowed in class declaration")
+					else -> throw AssertionError("$it not allowed in class declaration")
 				}
 				current = current.children[1] as Odecl
 			}
@@ -220,6 +220,6 @@ sealed interface NonTerminal: Element {
 	}
 
 	data class Odecl(override val children: List<Element>): NonTerminal {
-		override fun toAST(): Nothing = throw IllegalStateException("Process this non-terminal from NonTerminal.Cdecl")
+		override fun toAST(): Nothing = throw AssertionError("Process this non-terminal from NonTerminal.Cdecl")
 	}
 }

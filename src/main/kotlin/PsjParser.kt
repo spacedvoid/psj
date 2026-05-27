@@ -29,15 +29,16 @@ fun parse(source: Reader): Tree? {
 	val stateStack = ArrayDeque<SlrState>()
 	stateStack += SlrState.State0
 	while(true) {
-		if(stateStack.isEmpty()) throw IllegalStateException("Cannot proceed with empty state\nElements: $elements")
+		assert(stateStack.isNotEmpty()) { "Cannot proceed with empty state\nElements: $elements" }
 		when(stateStack.last().action(tokenProvider.next).invoke(stateStack, tokenProvider, elements)) {
 			TokenAcceptResult.CONTINUE -> continue
 			TokenAcceptResult.REJECT -> return null
 			TokenAcceptResult.ACCEPT -> break
 		}
 	}
-	if(elements.size != 1 || elements[0] !is NonTerminal)
-		throw IllegalStateException("Expected 1 non-terminal to be left, found ${elements.size}:\n$elements")
+	assert(elements.size == 1 && elements[0] is NonTerminal) {
+		"Expected 1 non-terminal to be left, found ${elements.size}:\n$elements"
+	}
 	val ast = (elements[0] as NonTerminal).toAST()
 	println("Resulting AST:")
 	println(ast)

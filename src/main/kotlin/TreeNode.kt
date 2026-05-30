@@ -13,7 +13,7 @@ package io.github.spacedvoid.psj
  *
  * Many non-terminals that are not required to save its kind are omitted from the details.
  * For example, `comp` does not specify that it has variants like `==`, `!=`, `<=`, and so on,
- * and it is omitted from the [ConditionTree].
+ * and it is omitted from the [CompareTree].
  */
 sealed interface Tree {
 	/**
@@ -97,10 +97,10 @@ data class MultDivTree(val left: ExpressionTree, val right: ExpressionTree): Exp
 /**
  * Represents a comparison between boolean values.
  *
- * Corresponds to the `COND` from the CFG.
+ * Corresponds to the `comp` from the CFG.
  */
-data class ConditionTree(val booleans: List<BooleanTree>): BooleanTree {
-	override val children: List<Tree?> = this.booleans
+data class CompareTree(val left: BooleanTree, val right: BooleanTree): BooleanTree {
+	override val children: List<Tree?> = listOf(this.left, this.right)
 }
 
 /**

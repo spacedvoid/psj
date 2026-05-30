@@ -182,16 +182,9 @@ sealed interface NonTerminal: Element {
 	}
 
 	data class Cond(override val children: List<Element>): NonTerminal {
-		override fun toAST(): BooleanTree {
-			var current = this
-			val booleans = mutableListOf<BooleanLiteralTree>()
-			while(current.children.size == 3) {
-				booleans += BooleanLiteralTree
-				current = current.children[2] as Cond
-			}
-			booleans += BooleanLiteralTree
-			return ConditionTree(booleans)
-		}
+		override fun toAST(): BooleanTree =
+			if(this.children.size == 3) CompareTree(BooleanLiteralTree, (this.children[2] as Cond).toAST())
+			else BooleanLiteralTree
 	}
 
 	data class Else(override val children: List<Element>): NonTerminal {

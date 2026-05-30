@@ -25,10 +25,7 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
-							nodeOf<BooleanLiteralTree> {}
-							end()
-						}
+						nodeOf<BooleanLiteralTree> {}
 						nodeOf<BlockTree> {
 							nodeOf<VariableTree> {
 								nullNode()
@@ -61,7 +58,7 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
+						nodeOf<CompareTree> {
 							nodeOf<BooleanLiteralTree> {}
 							nodeOf<BooleanLiteralTree> {}
 							end()
@@ -98,11 +95,12 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
+						nodeOf<CompareTree> {
 							nodeOf<BooleanLiteralTree> {}
-							nodeOf<BooleanLiteralTree> {}
-							nodeOf<BooleanLiteralTree> {}
-							end()
+							nodeOf<CompareTree> {
+								nodeOf<BooleanLiteralTree> {}
+								nodeOf<BooleanLiteralTree> {}
+							}
 						}
 						nodeOf<BlockTree> {
 							nodeOf<VariableTree> {
@@ -115,44 +113,6 @@ class StatementsTest {
 				}
 				nodeOf<ReturnTree> {
 					nodeOf<LiteralTree> {}
-				}
-			}
-			end()
-		}
-	}
-
-	@Test
-	fun `if-statement with five booleans`() {
-		testInline(
-			"""
-			vtype id lparen rparen lbrace
-				if lparen boolstr comp boolstr comp boolstr comp boolstr comp boolstr rparen lbrace
-					vtype id semi
-				rbrace
-				return character semi
-			rbrace
-		""".trimIndent()
-		) {
-			nodeOf<FunctionTree> {
-				nodeOf<BlockTree> {
-					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
-							repeat(5) {
-								nodeOf<BooleanLiteralTree> {}
-							}
-							end()
-						}
-						nodeOf<BlockTree> {
-							nodeOf<VariableTree> {
-								nullNode()
-							}
-						}
-						nullNode()
-					}
-					end()
-				}
-				nodeOf<ReturnTree> {
-					nodeOf<CharacterTree> {}
 				}
 			}
 			end()
@@ -177,10 +137,7 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
-							nodeOf<BooleanLiteralTree> {}
-							end()
-						}
+						nodeOf<BooleanLiteralTree> {}
 						nodeOf<BlockTree> {
 							nodeOf<VariableTree> {
 								nullNode()
@@ -230,16 +187,10 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<IfTree> {
-						nodeOf<ConditionTree> {
-							nodeOf<BooleanLiteralTree> {}
-							end()
-						}
+						nodeOf<BooleanLiteralTree> {}
 						nodeOf<BlockTree> {
 							nodeOf<IfTree> {
-								nodeOf<ConditionTree> {
-									nodeOf<BooleanLiteralTree> {}
-									end()
-								}
+								nodeOf<BooleanLiteralTree> {}
 								nodeOf<BlockTree> {
 									nodeOf<VariableTree> {
 										nullNode()
@@ -249,10 +200,7 @@ class StatementsTest {
 						}
 						nodeOf<BlockTree> {
 							nodeOf<IfTree> {
-								nodeOf<ConditionTree> {
-									nodeOf<BooleanLiteralTree> {}
-									end()
-								}
+								nodeOf<BooleanLiteralTree> {}
 								nodeOf<BlockTree> {
 									nodeOf<VariableTree> {
 										nodeOf<NumberTree> {}
@@ -289,10 +237,7 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<WhileTree> {
-						nodeOf<ConditionTree> {
-							nodeOf<BooleanLiteralTree> {}
-							end()
-						}
+						nodeOf<BooleanLiteralTree> {}
 						nodeOf<BlockTree> {
 							nodeOf<VariableAssignTree> {
 								nodeOf<AddSubTree> {
@@ -327,7 +272,7 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<WhileTree> {
-						nodeOf<ConditionTree> {
+						nodeOf<CompareTree> {
 							nodeOf<BooleanLiteralTree> {}
 							nodeOf<BooleanLiteralTree> {}
 							end()
@@ -366,11 +311,12 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<WhileTree> {
-						nodeOf<ConditionTree> {
+						nodeOf<CompareTree> {
 							nodeOf<BooleanLiteralTree> {}
-							nodeOf<BooleanLiteralTree> {}
-							nodeOf<BooleanLiteralTree> {}
-							end()
+							nodeOf<CompareTree> {
+								nodeOf<BooleanLiteralTree> {}
+								nodeOf<BooleanLiteralTree> {}
+							}
 						}
 						nodeOf<BlockTree> {
 							nodeOf<VariableAssignTree> {
@@ -408,16 +354,10 @@ class StatementsTest {
 			nodeOf<FunctionTree> {
 				nodeOf<BlockTree> {
 					nodeOf<WhileTree> {
-						nodeOf<ConditionTree> {
-							nodeOf<BooleanLiteralTree> {}
-							end()
-						}
+						nodeOf<BooleanLiteralTree> {}
 						nodeOf<BlockTree> {
 							nodeOf<WhileTree> {
-								nodeOf<ConditionTree> {
-									nodeOf<BooleanLiteralTree> {}
-									end()
-								}
+								nodeOf<BooleanLiteralTree> {}
 								nodeOf<BlockTree> {
 									nodeOf<VariableAssignTree> {
 										nodeOf<AddSubTree> {

@@ -9,58 +9,79 @@
 package io.github.spacedvoid.psj
 
 import java.io.CharArrayWriter
-import java.io.LineNumberReader
 import java.io.Reader
+
+fun TokenProvider(source: Reader): TokenProvider {
+	val source = CharArrayWriter().also { source.transferTo(it) }.toCharArray()
+	val result = mutableListOf<Token>()
+	val lines = mutableListOf(0)
+	var i = 0
+	var lf = false
+	while(i < source.size) {
+		when(source[i]) {
+			' ', '\t' -> i++
+			'\r' -> {
+				i++
+				lf = true
+			}
+			'\n' -> {
+				i++
+				lines += i
+				lf = false
+			}
+			else -> {
+				if(lf) {
+					lines += i
+					lf = false
+				}
+				break
+			}
+		}
+	}
+	while(i < source.size) {
+		var len = 1
+		while(i + len < source.size && when(source[i + len]) {' ', '\t', '\n', '\r' -> false; else -> true }) len++
+		val token = String(source, i, len)
+		val type = (Token.Type.values[token]
+			?: throw IllegalArgumentException("Unknown token at line ${lines.size}, column ${i - lines.last() + 1}: $token"))
+		result += Token(type, i)
+		i += len
+		while(i < source.size) {
+			when(source[i]) {
+				' ', '\t' -> i++
+				'\r' -> {
+					i++
+					lf = true
+				}
+				'\n' -> {
+					i++
+					lines += i
+					lf = false
+				}
+				else -> {
+					if(lf) {
+						lines += i
+						lf = false
+					}
+					break
+				}
+			}
+		}
+	}
+	lines += source.size + 1
+	return TokenProvider(source, result, lines)
+}
 
 /**
  * Translates tokens from the given [source].
  *
  * Acts as the separator from LR parsing, providing the [shift] operation.
  */
-class TokenProvider(source: Reader) {
-	private val source: CharArray = CharArrayWriter().also { LineNumberReader(source).transferTo(it) }.toCharArray()
-	private val tokens: List<Token>
+class TokenProvider internal constructor(
+	private val source: CharArray,
+	private val tokens: List<Token>,
 	private val lineStarts: List<Int>
-
-	// Shouldn't really be this long, but it would be better than *initializing* with a separate function
-	init {
-		val result = mutableListOf<Token>()
-		val lines = mutableListOf(0)
-		var i = 0
-		while(i < this.source.size) {
-			when(this.source[i]) {
-				' ', '\t' -> i++
-				'\n' -> {
-					i++
-					lines += i
-				}
-				else -> break
-			}
-		}
-		while(i < this.source.size) {
-			var len = 0
-			while(i + len < this.source.size && when(this.source[i + len]) { ' ', '\t', '\n' -> false; else -> true }) len++
-			val token = String(this.source, i, len)
-			val type = (Token.Type.values[token]
-				?: throw IllegalArgumentException("Unknown token at line ${lines.size}, column ${i + len - lines.last()}: $token"))
-			result += Token(type, i)
-			i += len
-			while(i < this.source.size) {
-				when(this.source[i]) {
-					' ', '\t' -> i++
-					'\n' -> {
-						i++
-						lines += i
-					}
-					else -> break
-				}
-			}
-		}
-		lines += this.source.size + 1
-		this.tokens = result
-		this.lineStarts = lines
-	}
-
+) {
 	private val iterator = this.tokens.iterator()
 
 	/**

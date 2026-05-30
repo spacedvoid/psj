@@ -8,7 +8,6 @@
 
 package io.github.spacedvoid.psj
 
-import kotlin.test.Ignore
 import kotlin.test.Test
 
 @Suppress("TestMethodWithoutAssertion")
@@ -28,17 +27,6 @@ class GlobalVariableTest {
 		testInline("vtype id assign literal semi") {
 			nodeOf<VariableTree> {
 				nodeOf<LiteralTree> {}
-			}
-			end()
-		}
-	}
-
-	@Test
-	@Ignore("Character, string, and boolean literals inside parenthesis are prohibited by the CFG")
-	fun `global variable with character`() {
-		testInline("vtype id assign character semi") {
-			nodeOf<VariableTree> {
-				nodeOf<CharacterTree> {}
 			}
 			end()
 		}

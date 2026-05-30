@@ -44,6 +44,7 @@ fun parse(source: Reader): Tree? {
 	}
 	val ast = (elements[0] as NonTerminal).toAST()
 	println("Resulting AST:")
-	println(ast)
+	ast.printTo(System.out, 0)
+	println()
 	return ast
 }

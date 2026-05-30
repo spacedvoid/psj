@@ -8,6 +8,8 @@
 
 package io.github.spacedvoid.psj
 
+import java.io.PrintStream
+
 /**
  * Represents a node in the AST.
  *
@@ -24,6 +26,11 @@ sealed interface Tree {
 	 * Used for testing purposes.
 	 */
 	val children: List<Tree?>
+
+	/**
+	 * Prints a formatted string representing this tree to [out], indented with [indent] number of tabs.
+	 */
+	fun printTo(out: PrintStream, indent: Int)
 }
 
 /**
@@ -38,7 +45,12 @@ sealed interface ExpressionTree: Tree
  * Corresponds to the `num` from the CFG.
  */
 object NumberTree: ExpressionTree {
-	override val children: List<Tree?> = listOf()
+	override val children: List<Tree> = listOf()
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		out.print("\t".repeat(indent))
+		out.print("NumberLiteral")
+	}
 }
 /**
  * Represents a literal.
@@ -47,6 +59,11 @@ object NumberTree: ExpressionTree {
  */
 object LiteralTree: ExpressionTree {
 	override val children: List<Tree?> = listOf()
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		out.print("\t".repeat(indent))
+		out.print("StringLiteral")
+	}
 }
 /**
  * Represents a character.
@@ -55,6 +72,11 @@ object LiteralTree: ExpressionTree {
  */
 object CharacterTree: ExpressionTree {
 	override val children: List<Tree?> = listOf()
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		out.print("\t".repeat(indent))
+		out.print("CharacterLiteral")
+	}
 }
 /**
  * Represents a boolean-valued expression.
@@ -69,6 +91,11 @@ sealed interface BooleanTree: ExpressionTree
  */
 object BooleanLiteralTree: BooleanTree {
 	override val children: List<Tree?> = listOf()
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		out.print("\t".repeat(indent))
+		out.print("BooleanLiteral")
+	}
 }
 /**
  * Represents an identifier
@@ -77,6 +104,11 @@ object BooleanLiteralTree: BooleanTree {
  */
 object IdentifierTree: ExpressionTree {
 	override val children: List<Tree?> = listOf()
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		out.print("\t".repeat(indent))
+		out.print("Identifier")
+	}
 }
 /**
  * Represents an addition/subtraction operation.
@@ -85,6 +117,18 @@ object IdentifierTree: ExpressionTree {
  */
 data class AddSubTree(val left: ExpressionTree, val right: ExpressionTree): ExpressionTree {
 	override val children: List<Tree?> = listOf(this.left, this.right)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("AddSub(")
+		this.left.printTo(out, indent + 1)
+		out.println(",")
+		this.right.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents a multiplication/division operation.
@@ -93,6 +137,18 @@ data class AddSubTree(val left: ExpressionTree, val right: ExpressionTree): Expr
  */
 data class MultDivTree(val left: ExpressionTree, val right: ExpressionTree): ExpressionTree {
 	override val children: List<Tree?> = listOf(this.left, this.right)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("MultDiv(")
+		this.left.printTo(out, indent + 1)
+		out.println(",")
+		this.right.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents a comparison between boolean values.
@@ -101,6 +157,18 @@ data class MultDivTree(val left: ExpressionTree, val right: ExpressionTree): Exp
  */
 data class CompareTree(val left: BooleanTree, val right: BooleanTree): BooleanTree {
 	override val children: List<Tree?> = listOf(this.left, this.right)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("Compare(")
+		this.left.printTo(out, indent + 1)
+		out.println(",")
+		this.right.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 
 /**
@@ -116,6 +184,16 @@ sealed interface StatementTree: Tree
  */
 data class ReturnTree(val value: ExpressionTree): StatementTree {
 	override val children: List<Tree?> = listOf(this.value)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("Return(")
+		this.value.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents a variable declaration.
@@ -124,6 +202,19 @@ data class ReturnTree(val value: ExpressionTree): StatementTree {
  */
 data class VariableTree(val rhs: ExpressionTree?): StatementTree {
 	override val children: List<Tree?> = listOf(this.rhs)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("Variable(")
+		this.rhs?.printTo(out, indent + 1) ?: run {
+			out.print(tabs)
+			out.print("\tnull")
+		}
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents an assignment to a variable.
@@ -132,6 +223,16 @@ data class VariableTree(val rhs: ExpressionTree?): StatementTree {
  */
 data class VariableAssignTree(val rhs: ExpressionTree): StatementTree {
 	override val children: List<Tree?> = listOf(this.rhs)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("VariableAssign(")
+		this.rhs.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents an `if` statement.
@@ -140,6 +241,23 @@ data class VariableAssignTree(val rhs: ExpressionTree): StatementTree {
  */
 data class IfTree(val condition: BooleanTree, val block: BlockTree, val elsePart: BlockTree?): StatementTree {
 	override val children: List<Tree?> = listOf(this.condition, this.block, this.elsePart)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("If(")
+		this.condition.printTo(out, indent + 1)
+		out.println(",")
+		this.block.printTo(out, indent + 1)
+		out.println(",")
+		this.elsePart?.printTo(out, indent + 1) ?: run {
+			out.print(tabs)
+			out.print("\tnull")
+		}
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents an `while` statement.
@@ -148,6 +266,18 @@ data class IfTree(val condition: BooleanTree, val block: BlockTree, val elsePart
  */
 data class WhileTree(val condition: BooleanTree, val block: BlockTree): StatementTree {
 	override val children: List<Tree?> = listOf(this.condition, this.block)
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("While(")
+		this.condition.printTo(out, indent + 1)
+		out.println(",")
+		this.block.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 
 /**
@@ -156,7 +286,23 @@ data class WhileTree(val condition: BooleanTree, val block: BlockTree): Statemen
  * Corresponds to the `BLOCK` from the CFG.
  */
 data class BlockTree(val statements: List<StatementTree>): Tree {
-	override val children: List<Tree?> = this.statements
+	override val children: List<Tree> = this.statements
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.print("Block(")
+		for(i in this.children.indices) {
+			out.println()
+			this.children[i].printTo(out, indent + 1)
+			if(i != this.children.lastIndex) out.print(",")
+		}
+		if(this.children.isNotEmpty()) {
+			out.println()
+			out.print(tabs)
+		}
+		out.print(")")
+	}
 }
 
 /**
@@ -166,6 +312,31 @@ data class BlockTree(val statements: List<StatementTree>): Tree {
  */
 data class FunctionTree(val parameters: List<VariableTree>, val body: BlockTree, val returnTree: ReturnTree): Tree {
 	override val children: List<Tree?> = this.parameters + this.body + this.returnTree
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.println("Function(")
+		out.print(tabs)
+		out.print("\tparameters=(")
+		for(i in this.parameters.indices) {
+			out.println()
+			this.parameters[i].printTo(out, indent + 2)
+			if(i != this.parameters.lastIndex) out.print(",")
+		}
+		if(this.parameters.isNotEmpty()) {
+			out.println()
+			out.print(tabs)
+			out.print("\t")
+		}
+		out.println("),")
+		this.body.printTo(out, indent + 1)
+		out.println(",")
+		this.returnTree.printTo(out, indent + 1)
+		out.println()
+		out.print(tabs)
+		out.print(")")
+	}
 }
 /**
  * Represents a class declaration.
@@ -173,7 +344,23 @@ data class FunctionTree(val parameters: List<VariableTree>, val body: BlockTree,
  * Corresponds to the `CDECL` from the CFG.
  */
 data class ClassTree(val variables: List<VariableTree>, val functions: List<FunctionTree>): Tree {
-	override val children: List<Tree?> = this.variables + this.functions
+	override val children: List<Tree> = this.variables + this.functions
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		val tabs = "\t".repeat(indent)
+		out.print(tabs)
+		out.print("Class(")
+		for(i in this.children.indices) {
+			out.println()
+			this.children[i].printTo(out, indent + 1)
+			if(i != this.children.lastIndex) out.print(",")
+		}
+		if(this.children.isNotEmpty()) {
+			out.println()
+			out.print(tabs)
+		}
+		out.print(")")
+	}
 }
 
 /**
@@ -182,5 +369,12 @@ data class ClassTree(val variables: List<VariableTree>, val functions: List<Func
  * Corresponds to the `CODE` from the CFG.
  */
 data class CodeTree(val variables: List<VariableTree>, val functions: List<FunctionTree>, val classes: List<ClassTree>): Tree {
-	override val children: List<Tree?> = this.variables + this.functions + this.classes
+	override val children: List<Tree> = this.variables + this.functions + this.classes
+
+	override fun printTo(out: PrintStream, indent: Int) {
+		for(i in this.children.indices) {
+			this.children[i].printTo(out, indent)
+			if(i != this.children.lastIndex) out.println(",")
+		}
+	}
 }

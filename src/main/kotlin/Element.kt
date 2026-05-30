@@ -65,14 +65,15 @@ sealed interface NonTerminal: Element {
 			val variables = mutableListOf<VariableTree>()
 			val functions = mutableListOf<FunctionTree>()
 			val classes = mutableListOf<ClassTree>()
-			this.children.forEach {
-				when(it) {
+			var current = this
+			while(current.children.isNotEmpty()) {
+				when(val it = current.children[0]) {
 					is Vdecl -> variables += it.toAST()
 					is FDecl -> functions += it.toAST()
 					is Cdecl -> classes += it.toAST()
-					is Code -> return@forEach
 					else -> throw AssertionError("$it not allowed at top-level")
 				}
+				current = current.children[1] as Code
 			}
 			return CodeTree(variables, functions, classes)
 		}

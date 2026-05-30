@@ -19,8 +19,9 @@ sealed interface Tree {
 	/**
 	 * Collection of all subtree nodes.
 	 *
+	 * Note that the iteration order may not match the source code's order.
+	 *
 	 * Used for testing purposes.
-	 * List of trees are expanded.
 	 */
 	val children: List<Tree?>
 }
@@ -30,7 +31,7 @@ sealed interface Tree {
  *
  * Corresponds to `RHS` and `EXPR` from the CFG.
  */
-interface ExpressionTree: Tree
+sealed interface ExpressionTree: Tree
 /**
  * Represents a number.
  *
@@ -60,7 +61,7 @@ object CharacterTree: ExpressionTree {
  *
  * Corresponds to `boolstr` or `COND` from the CFG.
  */
-interface BooleanTree: ExpressionTree
+sealed interface BooleanTree: ExpressionTree
 /**
  * Represents a boolean value.
  *
@@ -107,7 +108,7 @@ data class ConditionTree(val booleans: List<BooleanTree>): BooleanTree {
  *
  * Corresponds to the `STMT` from the CFG.
  */
-interface StatementTree: Tree
+sealed interface StatementTree: Tree
 /**
  * Represents a `return` statement.
  *

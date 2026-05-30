@@ -42,12 +42,12 @@ data class Token(val type: Type, override val pos: Int): Element {
 
 /**
  * Represents a non-terminal, each having a list of children elements from a production.
- *
- * For example, a [Vdecl] has `[Token.VTYPE, Token.ID]` as its children.
  */
 sealed interface NonTerminal: Element {
 	/**
 	 * The elements that consist this non-terminal by a production.
+	 *
+	 * For example, a [Vdecl] has `[VTYPE, ID]` as its children.
 	 */
 	val children: List<Element>
 	override val pos: Int

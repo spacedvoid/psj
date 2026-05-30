@@ -109,7 +109,7 @@ interface SlrState {
 		}
 	}
 
-	// End of variable definition
+	// Variable definition semicolon
 	object State11: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State16)
@@ -136,7 +136,7 @@ interface SlrState {
 		}
 	}
 
-	// Function parameters list
+	// Function parameters
 	object State14: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State19)
@@ -171,7 +171,7 @@ interface SlrState {
 		}
 	}
 
-	// Class body
+	// Variable or function declaration in class
 	object State17: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
@@ -187,7 +187,7 @@ interface SlrState {
 		}
 	}
 
-	// End of function parameter declarations
+	// Function parameter closing parenthesis
 	object State18: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State33)
@@ -195,7 +195,7 @@ interface SlrState {
 		}
 	}
 
-	// Function parameter declaration
+	// Function parameter identifier
 	object State19: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State34)
@@ -203,7 +203,7 @@ interface SlrState {
 		}
 	}
 
-	// End of expression
+	// End of expression(rhs)
 	object State20: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce7
@@ -211,18 +211,48 @@ interface SlrState {
 		}
 	}
 
-	typealias State21 = State21_22_23_24
-	typealias State22 = State21_22_23_24
-	typealias State23 = State21_22_23_24
-	typealias State24 = State21_22_23_24
-	// Non-numeric expressions
-	object State21_22_23_24: SlrState {
+	// End of expression
+	object State21: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
 			else -> Action.Error("Expected ';'")
 		}
 	}
 
+	// End of string literal expression
+	object State22: SlrState {
+		override fun action(token: Token): Action = when(token.type) {
+			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
+			// For detailed error messages:
+			Token.Type.ADDSUB -> Action.Error("String literals do not support addition/subtraction")
+			Token.Type.MULTDIV -> Action.Error("String literals do not support multiplication/division")
+			else -> Action.Error("Expected ';'")
+		}
+	}
+
+	// End of character literal expression
+	object State23: SlrState {
+		override fun action(token: Token): Action = when(token.type) {
+			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
+			// For detailed error messages:
+			Token.Type.ADDSUB -> Action.Error("Character literals do not support addition/subtraction")
+			Token.Type.MULTDIV -> Action.Error("Character literals do not support multiplication/division")
+			else -> Action.Error("Expected ';'")
+		}
+	}
+
+	// End of boolean literal expression
+	object State24: SlrState {
+		override fun action(token: Token): Action = when(token.type) {
+			Token.Type.SEMI -> Action.Reduce.Reduce8_9_10_11
+			// For detailed error messages:
+			Token.Type.ADDSUB -> Action.Error("Boolean literals do not support addition/subtraction")
+			Token.Type.MULTDIV -> Action.Error("Boolean literals do not support multiplication/division")
+			else -> Action.Error("Expected ';'")
+		}
+	}
+
+	// End of MDEXPR
 	object State25: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.RPAREN -> Action.Reduce.Reduce13
@@ -231,6 +261,7 @@ interface SlrState {
 		}
 	}
 
+	// End of BEXPR
 	object State26: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce15
@@ -245,6 +276,10 @@ interface SlrState {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
+			// For detailed error messages:
+			Token.Type.LITERAL -> Action.Error("String literals cannot be parenthesized")
+			Token.Type.CHARACTER -> Action.Error("Character literals cannot be parenthesized")
+			Token.Type.BOOLSTR -> Action.Error("Boolean literals cannot be parenthesized")
 			else -> Action.Error("Expected an expression")
 		}
 
@@ -258,7 +293,7 @@ interface SlrState {
 
 	typealias State28 = State28_29
 	typealias State29 = State28_29
-	// Numeric expressions(identifiers, number literals)
+	// End of BEXPR
 	object State28_29: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.MULTDIV, Token.Type.RPAREN -> Action.Reduce.Reduce17_18
@@ -266,7 +301,7 @@ interface SlrState {
 		}
 	}
 
-	// End of class declaration
+	// Class closing brace
 	object State30: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State38)
@@ -276,12 +311,12 @@ interface SlrState {
 
 	typealias State31 = State31_32
 	typealias State32 = State31_32
-	// Variable or function declaration in class
+	// More variable or function declarations in class
 	object State31_32: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State5)
 			Token.Type.RBRACE -> Action.Reduce.Reduce38
-			else -> Action.Error()
+			else -> Action.Error("Expected a variable or function declaration, or '}'")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -300,7 +335,7 @@ interface SlrState {
 		}
 	}
 
-	// End of function parameter
+	// End of function parameter or comma
 	object State34: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
@@ -314,12 +349,17 @@ interface SlrState {
 		}
 	}
 
+	// Right hand side of addition/subtraction
 	object State35: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error()
+			// For detailed error messages:
+			Token.Type.LITERAL -> Action.Error("String literals do not support addition/subtraction")
+			Token.Type.CHARACTER -> Action.Error("Character literals do not support addition/subtraction")
+			Token.Type.BOOLSTR -> Action.Error("Boolean literals do not support addition/subtraction")
+			else -> Action.Error("Expected an expression")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -330,12 +370,17 @@ interface SlrState {
 		}
 	}
 
+	// Right hand side of multiplication/division
 	object State36: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State28)
 			Token.Type.LPAREN -> Action.Shift(State27)
 			Token.Type.NUM -> Action.Shift(State29)
-			else -> Action.Error()
+			// For detailed error messages:
+			Token.Type.LITERAL -> Action.Error("String literals do not support multiplication/division")
+			Token.Type.CHARACTER -> Action.Error("Character literals do not support multiplication/division")
+			Token.Type.BOOLSTR -> Action.Error("Boolean literals do not support multiplication/division")
+			else -> Action.Error("Expected an expression")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -345,10 +390,11 @@ interface SlrState {
 		}
 	}
 
+	// Parenthesized expression closing brace
 	object State37: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State46)
-			else -> Action.Error()
+			else -> Action.Error("Expected ')'")
 		}
 	}
 
@@ -360,7 +406,7 @@ interface SlrState {
 		}
 	}
 
-	// End of class definition
+	// End of declaration in class
 	object State39_40: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Reduce.Reduce36_37
@@ -368,7 +414,7 @@ interface SlrState {
 		}
 	}
 
-	// Block body
+	// Statement
 	object State41: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -376,7 +422,7 @@ interface SlrState {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce25
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -396,7 +442,7 @@ interface SlrState {
 		}
 	}
 
-	// More function parameters
+	// More function parameters after comma
 	object State43: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State55)
@@ -404,6 +450,7 @@ interface SlrState {
 		}
 	}
 
+	// End of addition/subtraction
 	object State44: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.RPAREN -> Action.Reduce.Reduce12
@@ -411,6 +458,7 @@ interface SlrState {
 		}
 	}
 
+	// End of multiplication/division
 	object State45: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.RPAREN -> Action.Reduce.Reduce14
@@ -418,6 +466,7 @@ interface SlrState {
 		}
 	}
 
+	// End of parenthesized expression
 	object State46: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI, Token.Type.ADDSUB, Token.Type.MULTDIV, Token.Type.RPAREN -> Action.Reduce.Reduce16
@@ -425,11 +474,11 @@ interface SlrState {
 		}
 	}
 
-	// Return statement(last statement of function body)
+	// Return statement
 	object State47: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RETURN -> Action.Shift(State57)
-			else -> Action.Error("Expected 'return'")
+			else -> Action.Error("Expected a return statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -446,7 +495,7 @@ interface SlrState {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce25
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -463,11 +512,11 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce26
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 	}
 
-	// End of assignment
+	// Assignment semicolon
 	object State50: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State59)
@@ -475,7 +524,7 @@ interface SlrState {
 		}
 	}
 
-	// If statement
+	// If condition opening parenthesis
 	object State51: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State60)
@@ -483,7 +532,7 @@ interface SlrState {
 		}
 	}
 
-	// While statement
+	// While condition opening parenthesis
 	object State52: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LPAREN -> Action.Shift(State61)
@@ -491,7 +540,7 @@ interface SlrState {
 		}
 	}
 
-	// Variable declaration in function
+	// Local variable identifier
 	object State53: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State62)
@@ -504,7 +553,7 @@ interface SlrState {
 		}
 	}
 
-	// Variable assignment
+	// Variable assignment assign char
 	object State54: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ASSIGN -> Action.Shift(State15)
@@ -512,7 +561,7 @@ interface SlrState {
 		}
 	}
 
-	// More function parameter declarations
+	// More function parameter declaration identifier
 	object State55: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.ID -> Action.Shift(State63)
@@ -520,7 +569,7 @@ interface SlrState {
 		}
 	}
 
-	// End of function body
+	// Function body closing brace
 	object State56: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State64)
@@ -549,7 +598,7 @@ interface SlrState {
 		}
 	}
 
-	// End of if/else/while/function block
+	// End of if/else/while/function body's last statement
 	object State58: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE, Token.Type.RETURN -> Action.Reduce.Reduce24
@@ -557,16 +606,16 @@ interface SlrState {
 		}
 	}
 
-	// End of assignment statement
+	// End of assignment
 	object State59: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce27
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 	}
 
-	// If statement condition
+	// If condition initial boolean
 	object State60: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
@@ -579,7 +628,7 @@ interface SlrState {
 		}
 	}
 
-	// While statement condition
+	// While condition initial boolean
 	object State61: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
@@ -592,7 +641,7 @@ interface SlrState {
 		}
 	}
 
-	// Variable definition in function
+	// Variable declaration semicolon or assign char
 	object State62: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State13)
@@ -601,7 +650,7 @@ interface SlrState {
 		}
 	}
 
-	// End of more function parameters
+	// (End of) more function parameters
 	object State63: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce23
@@ -615,15 +664,15 @@ interface SlrState {
 		}
 	}
 
-	// End of function declaration
+	// End of function
 	object State64: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.RBRACE, Token.Type.CLASS, Token.Type.END -> Action.Reduce.Reduce19
-			else -> Action.Error("Expected a declaration or ';'")
+			else -> Action.Error("Expected a declaration")
 		}
 	}
 
-	// End of return statement's value
+	// Return statement semicolon
 	object State65: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.SEMI -> Action.Shift(State70)
@@ -631,7 +680,7 @@ interface SlrState {
 		}
 	}
 
-	// End of if condition
+	// If condition closing parenthesis
 	object State66: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State71)
@@ -639,7 +688,7 @@ interface SlrState {
 		}
 	}
 
-	// If/while statement condition
+	// End of/more if/while condition
 	object State67: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce30
@@ -648,7 +697,7 @@ interface SlrState {
 		}
 	}
 
-	// End of while statement condition
+	// While condition closing brace
 	object State68: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Shift(State73)
@@ -672,7 +721,7 @@ interface SlrState {
 		}
 	}
 
-	// Start of if statement body
+	// If statement opening brace
 	object State71: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State74)
@@ -680,7 +729,7 @@ interface SlrState {
 		}
 	}
 
-	// More conditions in if/while statement
+	// More condition boolean of if/while
 	object State72: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.BOOLSTR -> Action.Shift(State67)
@@ -693,7 +742,7 @@ interface SlrState {
 		}
 	}
 
-	// Start of while statement body
+	// While statement opening brace
 	object State73: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State76)
@@ -701,7 +750,7 @@ interface SlrState {
 		}
 	}
 
-	// If statement body
+	// Statement in if
 	// Don't understand why return statements are also handled here, instead of immediately aborting...
 	object State74: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
@@ -711,7 +760,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error("Expected a statement or '}'")
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -723,7 +772,7 @@ interface SlrState {
 		}
 	}
 
-	// End of conditions in if/while
+	// End of condition in if/while
 	object State75: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RPAREN -> Action.Reduce.Reduce31
@@ -731,7 +780,7 @@ interface SlrState {
 		}
 	}
 
-	// While statement body
+	// Statement in while
 	object State76: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -740,7 +789,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error("Expected a statement or '}'")
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -752,7 +801,7 @@ interface SlrState {
 		}
 	}
 
-	// End of if statement body
+	// If statement closing brace
 	object State77: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State79)
@@ -760,7 +809,7 @@ interface SlrState {
 		}
 	}
 
-	// End of while statement body
+	// While statement closing brace
 	object State78: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State80)
@@ -774,7 +823,7 @@ interface SlrState {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce33
 			Token.Type.ELSE -> Action.Shift(State82)
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -788,7 +837,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce29
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 	}
 
@@ -797,11 +846,11 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce28
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 	}
 
-	// Else block
+	// Else block opening brace
 	object State82: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.LBRACE -> Action.Shift(State83)
@@ -809,7 +858,7 @@ interface SlrState {
 		}
 	}
 
-	// Else body
+	// Statement in else block
 	object State83: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE -> Action.Shift(State53)
@@ -818,7 +867,7 @@ interface SlrState {
 			Token.Type.IF -> Action.Shift(State51)
 			Token.Type.WHILE -> Action.Shift(State52)
 			Token.Type.RETURN -> Action.Reduce.Reduce25
-			else -> Action.Error("Expected a statement or '}'")
+			else -> Action.Error("Expected a statement")
 		}
 
 		override fun goto(nonTerminal: NonTerminal): SlrState? = when(nonTerminal) {
@@ -830,7 +879,7 @@ interface SlrState {
 		}
 	}
 
-	// End of else block
+	// Else block closing brace
 	object State84: SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.RBRACE -> Action.Shift(State85)
@@ -843,7 +892,7 @@ interface SlrState {
 		override fun action(token: Token): Action = when(token.type) {
 			Token.Type.VTYPE, Token.Type.ID, Token.Type.RBRACE, Token.Type.IF, Token.Type.WHILE, Token.Type.RETURN ->
 				Action.Reduce.Reduce32
-			else -> Action.Error()
+			else -> Action.Error("Expected a statement")
 		}
 	}
 }

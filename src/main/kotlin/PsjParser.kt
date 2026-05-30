@@ -9,18 +9,37 @@
 package io.github.spacedvoid.psj
 
 import kotlin.io.path.Path
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.isRegularFile
+import java.io.PrintStream
 import java.io.Reader
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 
 fun main(args: Array<String>) {
-	require(args.size == 1) { "Requires an input file" }
+	require(args.isNotEmpty()) { "Requires an input file" }
 	val file = Path(args[0])
 	require(file.exists() && file.isRegularFile()) { "File ${args[0]} cannot be found or is not a file" }
-	Files.newBufferedReader(file, StandardCharsets.UTF_8).use { parse(it) }
+	val ast = Files.newBufferedReader(file, StandardCharsets.UTF_8).use { parse(it) }
 		?: throw IllegalArgumentException("Parse failed, see above for details")
+	println("Resulting AST:")
+	ast.printTo(System.out, 0)
+	println()
+	if(args.size >= 2) {
+		val out = Path(args[1])
+		out.createParentDirectories()
+		PrintStream(
+			Files.newOutputStream(out, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.CREATE),
+			false,
+			StandardCharsets.UTF_8
+		).use {
+			ast.printTo(it, 0)
+			it.println()
+		}
+		println("Output also written to $out")
+	}
 }
 
 /**
@@ -42,9 +61,5 @@ fun parse(source: Reader): Tree? {
 	assert(elements.size == 1 && elements[0] is NonTerminal) {
 		"Expected 1 non-terminal to be left, found ${elements.size}:\n$elements"
 	}
-	val ast = (elements[0] as NonTerminal).toAST()
-	println("Resulting AST:")
-	ast.printTo(System.out, 0)
-	println()
-	return ast
+	return (elements[0] as NonTerminal).toAST()
 }

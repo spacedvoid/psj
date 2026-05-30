@@ -79,14 +79,14 @@ fun interface Action {
 			tokenProvider: TokenProvider,
 			elements: MutableList<Element>
 		): TokenAcceptResult {
-			assert(states.size < this.count) { """
+			assert(states.size >= this.count) { """
 				Cannot remove ${this.count} states from ${states.size} states:
 				States: $states
 				Elements: $elements
 				Next token: ${tokenProvider.next}
 				Reduction: ${this.reduction}
 			""".trimIndent() }
-			assert(elements.size < this.count) { """
+			assert(elements.size >= this.count) { """
 				Cannot remove ${this.count} elements from ${elements.size} elements:
 				States: $states
 				Elements: $elements

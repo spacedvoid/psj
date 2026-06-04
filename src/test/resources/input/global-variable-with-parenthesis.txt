@@ -1,0 +1,2 @@
+vtype id assign lparen num addsub num rparen multdiv num semi
+vtype id assign num addsub lparen num multdiv num rparen semi

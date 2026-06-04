@@ -1,0 +1,281 @@
+Variable(
+	null
+),
+Variable(
+	StringLiteral
+),
+Variable(
+	CharacterLiteral
+),
+Variable(
+	BooleanLiteral
+),
+Variable(
+	NumberLiteral
+),
+Variable(
+	Identifier
+),
+Variable(
+	AddSub(
+		NumberLiteral,
+		Identifier
+	)
+),
+Variable(
+	MultDiv(
+		Identifier,
+		NumberLiteral
+	)
+),
+Variable(
+	AddSub(
+		Identifier,
+		MultDiv(
+			NumberLiteral,
+			Identifier
+		)
+	)
+),
+Variable(
+	MultDiv(
+		NumberLiteral,
+		AddSub(
+			NumberLiteral,
+			Identifier
+		)
+	)
+),
+Function(
+	parameters=(),
+	Block(),
+	Return(
+		NumberLiteral
+	)
+),
+Function(
+	parameters=(
+		Variable(
+			null
+		)
+	),
+	Block(),
+	Return(
+		CharacterLiteral
+	)
+),
+Function(
+	parameters=(
+		Variable(
+			null
+		),
+		Variable(
+			null
+		)
+	),
+	Block(),
+	Return(
+		StringLiteral
+	)
+),
+Function(
+	parameters=(
+		Variable(
+			null
+		),
+		Variable(
+			null
+		),
+		Variable(
+			null
+		)
+	),
+	Block(),
+	Return(
+		MultDiv(
+			NumberLiteral,
+			AddSub(
+				NumberLiteral,
+				Identifier
+			)
+		)
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		VariableAssign(
+			Identifier
+		)
+	),
+	Return(
+		Identifier
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		VariableAssign(
+			MultDiv(
+				NumberLiteral,
+				AddSub(
+					NumberLiteral,
+					Identifier
+				)
+			)
+		)
+	),
+	Return(
+		Identifier
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		If(
+			BooleanLiteral,
+			Block(
+				Variable(
+					null
+				)
+			),
+			null
+		)
+	),
+	Return(
+		CharacterLiteral
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		If(
+			Compare(
+				BooleanLiteral,
+				BooleanLiteral
+			),
+			Block(
+				Variable(
+					null
+				)
+			),
+			Block(
+				Variable(
+					Identifier
+				)
+			)
+		)
+	),
+	Return(
+		Identifier
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		While(
+			BooleanLiteral,
+			Block(
+				VariableAssign(
+					AddSub(
+						Identifier,
+						NumberLiteral
+					)
+				)
+			)
+		)
+	),
+	Return(
+		Identifier
+	)
+),
+Function(
+	parameters=(),
+	Block(
+		While(
+			Compare(
+				BooleanLiteral,
+				Compare(
+					BooleanLiteral,
+					BooleanLiteral
+				)
+			),
+			Block(
+				VariableAssign(
+					MultDiv(
+						Identifier,
+						NumberLiteral
+					)
+				)
+			)
+		)
+	),
+	Return(
+		Identifier
+	)
+),
+Class(),
+Class(
+	Variable(
+		null
+	),
+	Variable(
+		NumberLiteral
+	),
+	Variable(
+		AddSub(
+			Identifier,
+			MultDiv(
+				Identifier,
+				Identifier
+			)
+		)
+	),
+	Function(
+		parameters=(),
+		Block(),
+		Return(
+			AddSub(
+				Identifier,
+				Identifier
+			)
+		)
+	),
+	Function(
+		parameters=(
+			Variable(
+				null
+			)
+		),
+		Block(),
+		Return(
+			MultDiv(
+				Identifier,
+				Identifier
+			)
+		)
+	),
+	Function(
+		parameters=(
+			Variable(
+				null
+			),
+			Variable(
+				null
+			),
+			Variable(
+				null
+			)
+		),
+		Block(),
+		Return(
+			AddSub(
+				MultDiv(
+					Identifier,
+					Identifier
+				),
+				Identifier
+			)
+		)
+	)
+)

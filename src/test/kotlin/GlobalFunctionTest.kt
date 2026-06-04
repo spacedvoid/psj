@@ -189,8 +189,7 @@ class GlobalFunctionTest {
 
 	@Test
 	fun `test function with three arguments`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen vtype id comma vtype id comma vtype id rparen lbrace
 				return literal semi
 			rbrace

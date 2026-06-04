@@ -69,8 +69,6 @@ fun interface Action {
 	/**
 	 * A reduction.
 	 *
-	 * The implementation simply removes [count] elements from the right of the left substring
-	 * and cumulates them into the corresponding [NonTerminal].
 	 * The exact production to use is implemented with `ReduceN` objects.
 	 */
 	sealed class Reduce(private val count: Int, private val reduction: (List<Element>) -> NonTerminal): Action {

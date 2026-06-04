@@ -1,0 +1,7 @@
+vtype id lparen rparen lbrace
+	return id addsub id multdiv num semi
+rbrace
+
+vtype id lparen rparen lbrace
+	return id multdiv lparen num addsub id rparen semi
+rbrace

@@ -1,0 +1,6 @@
+vtype id lparen rparen lbrace
+	while lparen boolstr rparen lbrace
+		id assign id addsub num semi
+	rbrace
+	return num semi
+rbrace

@@ -45,8 +45,7 @@ class StatementsTest {
 
 	@Test
 	fun `if-statement with two booleans`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				if lparen boolstr comp boolstr rparen lbrace
 					vtype id semi
@@ -82,8 +81,7 @@ class StatementsTest {
 
 	@Test
 	fun `if-statement with three booleans`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				if lparen boolstr comp boolstr comp boolstr rparen lbrace
 					vtype id semi
@@ -121,8 +119,7 @@ class StatementsTest {
 
 	@Test
 	fun `if-else statement`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				if lparen boolstr rparen lbrace
 					vtype id semi
@@ -161,8 +158,7 @@ class StatementsTest {
 
 	@Test
 	fun `nested if-else`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				if lparen boolstr rparen lbrace
 					if lparen boolstr rparen lbrace
@@ -259,8 +255,7 @@ class StatementsTest {
 
 	@Test
 	fun `while statement with two booleans`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				while lparen boolstr comp boolstr rparen lbrace
 					id assign id addsub num semi
@@ -298,8 +293,7 @@ class StatementsTest {
 
 	@Test
 	fun `while statement with three booleans`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				while lparen boolstr comp boolstr comp boolstr rparen lbrace
 					id assign id addsub num semi
@@ -339,8 +333,7 @@ class StatementsTest {
 
 	@Test
 	fun `nested while statements`() {
-		testInline(
-			"""
+		testInline("""
 			vtype id lparen rparen lbrace
 				while lparen boolstr rparen lbrace
 					while lparen boolstr rparen lbrace

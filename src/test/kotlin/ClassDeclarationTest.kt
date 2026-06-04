@@ -48,8 +48,7 @@ class ClassDeclarationTest {
 
 	@Test
 	fun `class with simple variable`() {
-		testInline(
-			"""
+		testInline("""
 			class id lbrace
 				vtype id semi
 			rbrace
@@ -67,8 +66,7 @@ class ClassDeclarationTest {
 
 	@Test
 	fun `class with simple function and variable`() {
-		testInline(
-			"""
+		testInline("""
 			class id lbrace
 				vtype id semi
 				vtype id lparen rparen lbrace
@@ -93,8 +91,7 @@ class ClassDeclarationTest {
 			}
 			end()
 		}
-		testInline(
-			"""
+		testInline("""
 			class id lbrace
 				vtype id lparen rparen lbrace
 					return num semi

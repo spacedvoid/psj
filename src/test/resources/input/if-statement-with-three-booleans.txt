@@ -1,0 +1,6 @@
+vtype id lparen rparen lbrace
+	if lparen boolstr comp boolstr comp boolstr rparen lbrace
+		vtype id semi
+	rbrace
+	return literal semi
+rbrace

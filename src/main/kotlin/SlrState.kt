@@ -26,7 +26,6 @@ interface SlrState {
 	/*
 	 * Each state is commented with a simple description, not as a documentation,
 	 * since each state of an SLR parser does not strictly mean a specific situation.
-	 * Non-commented states are mostly related to expressions - arithmetic operations, parenthesis, etc.
 	 * Error messages for reducing blocks are omitted because we don't know what would come next.
 	 */
 

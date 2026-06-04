@@ -39,6 +39,9 @@ distributions {
 			into("docs") {
 				from("docs/cfg.md", "docs/slr-table.png")
 			}
+			from("src/test/resources") {
+				into("testFiles")
+			}
 		}
 	}
 }

@@ -11,6 +11,9 @@ package io.github.spacedvoid.psj
 import java.io.CharArrayWriter
 import java.io.Reader
 
+/**
+ * Creates a [TokenProvider] from the given [source].
+ */
 fun TokenProvider(source: Reader): TokenProvider {
 	val source = CharArrayWriter().also { source.transferTo(it) }.toCharArray()
 	val result = mutableListOf<Token>()
@@ -73,8 +76,6 @@ fun TokenProvider(source: Reader): TokenProvider {
 }
 
 /**
- * Translates tokens from the given [source].
- *
  * Acts as the separator from LR parsing, providing the [shift] operation.
  */
 class TokenProvider internal constructor(
